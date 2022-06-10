@@ -29,7 +29,10 @@
 			"path": ".",
 		},
 		{
-			"path": "/home/src/srcO/MulleUI/MulleUIApplication"
+			"path": "/home/src/srcO/MulleUI/MulleUIApplication",
+		},
+		{
+			"path": "/home/src/src/unix/SDL"
 		},
 	],
 }

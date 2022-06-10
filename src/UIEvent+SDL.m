@@ -9,13 +9,36 @@
 
 #import "import-private.h"
 
+#import "SDLOSWindow+UIEvent.h"
+
 
 @implementation UIEvent ( SDL)
+
+static void   UIEventDispatchAllPendingSDLEvents()
+{
+   int          rval;
+   SDL_Event    events[ 8];
+   int          i;
+
+   for(;;)
+   {
+      rval = SDL_PeepEvents( events,
+                             sizeof( events) / sizeof( events[ 0]),
+                             SDL_GETEVENT,
+                             SDL_FIRSTEVENT,
+                             SDL_LASTEVENT);
+      if( ! rval)
+         return;
+      for( i = 0; i < rval; i++)
+         UIEventDispatchSDLEvent( &events[ i]);
+   }
+}
 
 //
 // don't use this manually on UIWindow, since we are using a queuing mechanism
 // with our own timeout code. Use pollEvents on UIWindow, or maybe better
 // use UIApplication run
+//
 + (void) os_waitEventsWithTimeout:(mulle_relativetime_t) timeout
 {
    SDL_Event   event;
@@ -39,14 +62,13 @@
 
    if( rval)
    {
-      fprintf( stderr, "%s\n", SDL_GetError());
-      return;
+      UIEventDispatchSDLEvent( &event);
+      UIEventDispatchAllPendingSDLEvents();
    }
-
-   UIEventDispatchSDLEvent( &event);
 }
 
 
+// we poll as many as there are
 + (void) os_pollEvents
 {
    SDL_Event   event;
@@ -54,16 +76,12 @@
 
    assert( [NSThread mulleIsMainThread]);
 
-   event.type = 0;
-
    rval = SDL_PollEvent( &event);
-   if( rval)
-   {
-      fprintf( stderr, "%s\n", SDL_GetError());
+   if( rval == 0)
       return;
-   }
 
    UIEventDispatchSDLEvent( &event);
+   UIEventDispatchAllPendingSDLEvents();
 }
 
 

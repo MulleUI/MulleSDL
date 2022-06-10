@@ -9,7 +9,7 @@ objectives:
 * handle windows
 * process events
 * create graphics context (OpenGL)
-
+* access monitor (display) information
 
 ![](window-hierarchy.svg)
 

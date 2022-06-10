@@ -29,9 +29,9 @@
 {
    assert( [NSThread mulleIsMainThread]);
 
-   if( ! SDL_Init( SDL_INIT_VIDEO))
+   if( SDL_Init( SDL_INIT_VIDEO))
    {
-      fprintf( stderr, "Couldn't get SDL initialized\n");
+      fprintf( stderr, "Couldn't get SDL initialized: \"%s\"\n", SDL_GetError());
       abort();
    }
    // calling glSwapInterval here is too early, as the window isn't there yet
