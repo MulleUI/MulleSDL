@@ -1,0 +1,35 @@
+{
+	"folders":
+	[
+		{
+			"file_exclude_patterns":
+			[
+				"*~",
+				"*~.*",
+				"*.old",
+				"*.chk",
+				".DS_Store",
+				"._.DS_Store",
+				"*.sublime-workspace",
+				"tmp.*"
+			],
+			"folder_exclude_patterns":
+			[
+				".git",
+				".mulle/var",
+				".unison*",
+				"addiction",
+				"build",
+				"Build",
+				"kitchen",
+				"dependency",
+				"stash",
+				"var"
+			],
+			"path": ".",
+		},
+		{
+			"path": "/home/src/srcO/MulleUI/MulleUIApplication"
+		},
+	],
+}

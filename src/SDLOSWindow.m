@@ -1,0 +1,1052 @@
+//
+// Copyright (c) 2021 Nat!, Mulle kybernetiK
+//
+#import "SDLOSWindow.h"
+
+#import "import-private.h"
+
+#import "SDLOSWindow+UIEvent.h"
+
+
+
+@interface SDLOSWindow( UIEventFuture)
+
+- (void) _windowFramebufferResizeCallback:(struct CGBitmapSize) size;
+
+@end
+
+
+
+@implementation SDLOSWindow
+
+struct mulle_allocator   SDL_allocator;
+
++ (void) load
+{
+   SDL_allocator.free = SDL_free;
+}
+
+static struct
+{
+   mulle_atomic_pointer_t   shareIds;
+} Self;
+
+
+// as we don't know, if we even use OpenGL here
+static void   defaultFrameCallback( SDLOSWindow *window)
+{
+   fprintf( stderr, "The SDL window needs a frameCallback.\n"
+"Typically you can use something like this with OpenGL:\n"
+"   static void  frameCallback( SDLOSWindow *window)\n"
+"   {\n"
+"      struct CGBitmapSize   framebufferSize;\n"
+"\n"
+"      framebufferSize = [window os_framebufferSize];\n"
+"      glViewport( 0, 0, framebufferSize.width, framebufferSize.height);\n"
+"      glClearColor( 0, 0, 0, 0);\n"
+"      glClear( GL_COLOR_BUFFER_BIT);\n"
+"   }\n"
+"\n"
+"   [glfwWindow setFrameCallback:frameCallback];\n"
+"\n");
+   abort();
+}
+
+
++ (instancetype) windowWithFrame:(CGRect) frame
+                 titleUTF8String:(char *) title
+                       styleMask:(NSUInteger) styleMask
+{
+   return( [[[self alloc] initWithFrame:frame
+                        titleUTF8String:title
+                              styleMask:styleMask] autorelease]);
+}
+
+
++ (instancetype) windowWithFrame:(CGRect) frame
+                 titleUTF8String:(char *) title
+                       styleMask:(NSUInteger) styleMask
+                   graphicsHints:(enum SDLGraphicsHints) graphicsHints
+{
+   return( [[[self alloc] initWithFrame:frame
+                        titleUTF8String:title
+                              styleMask:styleMask
+                          graphicsHints:graphicsHints] autorelease]);
+}
+
+// sharingWindow is retained. We will be able to share textures with it
++ (instancetype) windowWithFrame:(CGRect) frame
+                 titleUTF8String:(char *) title
+                       styleMask:(NSUInteger) styleMask
+                   graphicsHints:(enum SDLGraphicsHints) graphicsHints
+                   sharingWindow:(id <UIOSWindow>) sharingWindow
+{
+   return( [[[self alloc] initWithFrame:frame
+                        titleUTF8String:title
+                              styleMask:styleMask
+                          graphicsHints:graphicsHints
+                          sharingWindow:sharingWindow] autorelease]);
+}
+
+
+#ifdef DEBUG
+static void   break_on_me( void)
+{
+}
+#endif
+
+
+
+static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
+{
+   int   forward;
+   int   major;
+   int   minor;
+   int   flags;
+   int   profile;
+
+   if( window->_haveGraphicsContext)
+   {
+      SDL_GL_GetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, &major);
+      SDL_GL_GetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, &minor);
+      SDL_GL_GetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, &profile);
+
+      if( profile == SDL_GL_CONTEXT_PROFILE_ES)
+         return( major >= 3 ? UIGraphicsBackendGLES3 : UIGraphicsBackendGLES2);
+
+      SDL_GL_GetAttribute( SDL_GL_CONTEXT_FLAGS, &flags);
+      forward = (flags & SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) ? YES : NO;
+
+      if( (major == 3 && minor >= 2) || major > 3)
+         return( forward ? UIGraphicsBackendGL3_2Forward : UIGraphicsBackendGL3_2);
+      return( forward ? UIGraphicsBackendGL3Forward : UIGraphicsBackendGL3);
+   }
+   return( UIGraphicsBackendNone);
+}
+
+
+
+#define SDLOSWindowNoAPI        1
+#define SDLOSWindowOpenGLESAPI  2
+#define SDLOSWindowOpenGLAPI    3
+
+// steal from:
+//   https://cpp.hotexamples.com/examples/-/-/SDL_GL_SetAttribute/cpp-sdl_gl_setattribute-function-examples.html
+//
+// hope for fractional positioning in future ?
+//
+// gdb:
+// b initWithFrame:titleUTF8String:styleMask:graphicsHints:sharingWindow:
+//
+- (instancetype) initWithFrame:(CGRect) frame
+               titleUTF8String:(char *) title
+                     styleMask:(NSUInteger) styleMask
+                 graphicsHints:(enum SDLGraphicsHints) hints
+                 sharingWindow:(id <UIOSWindow>) sharingWindow
+{
+   int          profile;
+   int          forward;
+   int          major;
+   int          minor;
+   int          api;
+   int          lib;
+   int          first_lib;
+   int          x;
+   int          y;
+   int          contextFlags;
+   BOOL         haveActivated;
+   int          windowFlags;
+
+
+   assert( [NSThread mulleIsMainThread]);
+
+#ifdef DEBUG
+   break_on_me();
+#endif
+
+   // TODO: create windows invisible always, but make visible after first
+   //       render call. pro: window won't show up empty for an unknown
+   //       amount of time. con: window won't show up at all for an unknown
+   //       amount of time.
+   assert( ! sharingWindow || [sharingWindow isKindOfClass:[SDLOSWindow class]]);
+   assert( ! sharingWindow || ((SDLOSWindow *) sharingWindow)->_window);
+
+   if( ! styleMask)
+      styleMask = SDLOSWindowStyleMaskDefault;
+
+   windowFlags = SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI;
+
+   if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)  // 1 == NO context!
+      windowFlags |= SDL_WINDOW_OPENGL;
+   if( styleMask & UIWindowStyleBare)
+      windowFlags |= SDL_WINDOW_BORDERLESS;
+   if( styleMask & UIWindowStyleFloating)
+      abort(); // don't have it
+   if( styleMask & UIWindowStyleResizable)
+      windowFlags |= SDL_WINDOW_RESIZABLE;
+
+   // zero origin means: let window manager choose
+   x = (int) frame.origin.x;
+   y = (int) frame.origin.y;
+
+   if( CGPointEqualToPoint( frame.origin, CGPointZero))
+   {
+      x = SDL_WINDOWPOS_UNDEFINED;
+      y = SDL_WINDOWPOS_UNDEFINED;
+   }
+   else
+      if( CGPointEqualToPoint( frame.origin, CGPointNull))
+      {
+         x = SDL_WINDOWPOS_CENTERED;
+         y = SDL_WINDOWPOS_CENTERED;
+      }
+
+
+   /*
+    * OpenGL Context Hints https://wiki.libsdl.org/
+    */
+
+   /*
+    * Window Styling Hints
+    */
+//
+// These function can only be called from main thread (see above)
+//
+// SDL_OPENGL_FORWARD_COMPAT specifies whether the OpenGL context has
+// deprecated functionality removed.
+// SDL_OPENGL_CORE_PROFILE is a subset of OpenGL similiar to OpenGLES
+//
+   if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)  // 1 == NO context!
+   {
+      if( styleMask & UIWindowOpenGLDeprecated)
+      {
+         hints = SDLGraphicsHintsBySettingAPI( hints, 3);     // setOpenGL
+         hints = SDLGraphicsHintsBySettingProfile( hints, 0); // no core profile (guess)
+         hints = SDLGraphicsHintsBySettingForward( hints, 0); // no forward
+
+         assert( ! (styleMask & UIWindowOpenGLForward));
+         assert( ! (styleMask & UIWindowOpenGLCoreProfile)) ;
+      }
+
+      //
+      // theory here, if we acivate the sharingWindow context, i assume
+      // that we will reuse th SDL_GL settings so we don't reset them
+      // here or ?
+      //
+      haveActivated = NO;
+      if( sharingWindow)
+      {
+         haveActivated = [sharingWindow os_tryActivateGraphicsContext];
+         SDL_GL_SetAttribute( SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
+      }
+      else
+      {
+         SDL_GL_SetAttribute( SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 0);
+      }
+
+      major = SDLGraphicsHintsGetMajor( hints);
+      if( major)
+      {
+         SDL_GL_SetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, major);
+         minor = SDLGraphicsHintsGetMinor( hints);
+         SDL_GL_SetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, minor);
+      }
+
+      // For OpenGL 3+ there is no "gimme" what you got, we demand :)
+      if( (major > 3 || (major == 3 && minor >= 2)) &&
+          ((SDLGraphicsHintsGetAPI( hints) == SDLOSWindowOpenGLAPI) ||
+           (SDLGraphicsHintsGetAPI( hints) == SDLOSWindowOpenGLESAPI)))
+      {
+         if( styleMask & UIWindowOpenGLCoreProfile)
+            hints = SDLGraphicsHintsBySettingProfile( hints, 1);
+         else
+            hints = SDLGraphicsHintsBySettingProfile( hints, 2);
+      }
+
+      // forward compatibility is actually fairly restrictive
+      // https://www.glfw.org/docs/3.3/window_guide.html#SDL_OPENGL_FORWARD_COMPAT_hint
+
+      contextFlags = 0;
+      if( SDLGraphicsHintsGetForward( hints))
+         contextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
+#ifdef DEBUG
+      contextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
+#endif
+      SDL_GL_SetAttribute( SDL_GL_CONTEXT_FLAGS, contextFlags);  // why not ?
+
+
+      profile = SDL_GL_CONTEXT_PROFILE_COMPATIBILITY;
+      switch( SDLGraphicsHintsGetProfile( hints))
+      {
+      case 1  : profile = SDL_GL_CONTEXT_PROFILE_CORE; break;
+      }
+
+      switch( SDLGraphicsHintsGetAPI( hints))
+      {
+      case 2  : profile = SDL_GL_CONTEXT_PROFILE_ES; break;
+      }
+      SDL_GL_SetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, profile);
+      SDL_GL_SetAttribute( SDL_GL_DOUBLEBUFFER, (styleMask & UIWindowStyleSingleBuffer) ? 0 : 1);
+      SDL_GL_SetAttribute( SDL_GL_STENCIL_SIZE, 4); // needed for nanovg ?
+      SDL_GL_SetAttribute( SDL_GL_ALPHA_SIZE, (styleMask & UIWindowStyleTransparent) ? 4 : 0);
+   }
+
+   // supposedly SDL_GL_SetAttribute must be set begore SDL_CreateWindow
+   //
+   _window = SDL_CreateWindow( title ? title : "",
+                               x,
+                               y,
+                               (int) frame.size.width,
+                               (int) frame.size.height,
+                               windowFlags);
+   if( ! _window)
+   {
+      fprintf( stderr, "SDL_CreateWindow failed \"%s\"\n", SDL_GetError());
+      [self release];
+      return( nil);
+   }
+
+   /*
+    * Now create the context
+    */
+   if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)  // 1 == NO context!
+   {
+      _context = SDL_GL_CreateContext( _window);
+
+      if( haveActivated)
+         [sharingWindow os_deactivateGraphicsContext];
+
+      if( ! _context)
+      {
+         fprintf( stderr, "SDL_GL_CreateContext failed \"%s\"\n", SDL_GetError());
+         [self release];
+         return( nil);
+      }
+
+      _sharingWindow = (SDLOSWindow *) [sharingWindow retain];
+      if( ! _sharingWindow)
+         _shareId = (NSInteger) _mulle_atomic_pointer_increment( &Self.shareIds) + 1;
+
+      if( _sharingWindow)
+         fprintf( stderr, "window %p (sharing with %p) created\n", _window, _sharingWindow);
+      else
+         fprintf( stderr, "window %p created\n", _window);
+   }
+
+   // this is basically the "rendezvous" point where nanoVG latches unto
+   // its also the receiver for OpenGL calls. That's why we need a window
+   // to draw stuff
+   //
+   SDL_SetWindowData( _window, "UIOSWindow", self);
+
+   _mulle_atomic_pointer_nonatomic_write( &_needsRefresh, (void *) 1);
+
+   _backend                     = getWindowBackend( self);
+   _frameCallback               = defaultFrameCallback;
+   _haveGraphicsContext         = _context ? YES : NO;
+   _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
+   _scrollWheelSensitivity      = 20.0;
+   _styleMask                   = styleMask;
+   _windowEventsCallback        = SDLOSWindowEventDefaultCallback;
+
+   assert( (SDLGraphicsHintsGetAPI( hints) == SDLOSWindowNoAPI && ! _haveGraphicsContext)
+           || _haveGraphicsContext);
+
+   if( ! (styleMask & UIWindowStyleInvisible))
+      [self os_show];
+
+#ifdef DEBUG
+   fprintf( stderr, "window style            : %s\n", [self os_windowInfoUTF8String]);
+   fprintf( stderr, "window graphics context : %s\n", [self os_contextInfoUTF8String]);
+#endif
+
+   // read values once, afterwards these values are just updated by events
+   // framerate by default
+   _windowInfo.frameRate = UIWindowFrameRateAsync;
+
+   [self updateWindowInfo];
+
+
+   _contextLock = [NSLock new];     // NSRecursiveLock ?
+   SDL_GL_MakeCurrent( NULL, NULL); // turn off to be consistent with lock
+
+   // init afterwards
+   _windowInfoLock = [NSLock new];
+
+   return( self);
+}
+
+
+- (instancetype) initWithFrame:(CGRect) frame
+               titleUTF8String:(char *) title
+                     styleMask:(NSUInteger) styleMask
+                 graphicsHints:(enum SDLGraphicsHints) hints
+{
+   return( [self initWithFrame:frame
+               titleUTF8String:title
+                     styleMask:styleMask
+                 graphicsHints:hints
+                 sharingWindow:nil]);
+}
+
+
+- (instancetype) initWithFrame:(CGRect) frame
+               titleUTF8String:(char *) title
+                     styleMask:(NSUInteger) styleMask
+{
+   return( [self initWithFrame:frame
+               titleUTF8String:title
+                     styleMask:styleMask
+                 graphicsHints:0
+                 sharingWindow:nil]);
+}
+
+
+- (void) finalize
+{
+   // keep render context locked. As the window/context will be unusuable
+   // a deadlock seems preferable and easier to debug for misbehavers
+   [_contextLock tryLock]; // if already locked don't deadlock here
+
+   [_sharingWindow autorelease];
+   _sharingWindow = nil;
+
+   if( _window)
+      [self os_destroyWindow];
+
+   [super finalize];
+}
+
+
+- (void) dealloc
+{
+   [_contextLock release];
+   [_windowInfoLock release];
+
+   [super dealloc];
+}
+
+
+- (id <UIOSWindow>) OSWindow
+{
+   return( self);
+}
+
+
+- (NSInteger) shareId
+{
+   return( _sharingWindow ? [_sharingWindow shareId] : _shareId);
+}
+
+
+- (void) getOSWindowInfo:(struct UIOSWindowInfo *) info
+{
+   [_windowInfoLock lock];
+   {
+      *info = _windowInfo;
+   }
+   [_windowInfoLock unlock];
+}
+
+
+- (BOOL) frameRateLimiter
+{
+   BOOL   flag;
+
+   [_windowInfoLock lock];
+   {
+      flag = _windowInfo.frameRateLimiter;
+   }
+   [_windowInfoLock unlock];
+
+   return( flag);
+}
+
+
+- (void) setFrameRateLimiter:(BOOL) flag
+{
+   [_windowInfoLock lock];
+   {
+      _windowInfo.frameRateLimiter = flag;
+   }
+   [_windowInfoLock unlock];
+}
+
+
+- (mulle_relativetime_t) frameRate
+{
+   mulle_relativetime_t   frameRate;
+
+   [_windowInfoLock lock];
+   {
+      frameRate = _windowInfo.frameRate;
+   }
+   [_windowInfoLock unlock];
+
+   return( frameRate);
+}
+
+
+- (void) setFrameRate:(mulle_relativetime_t) frameRate
+{
+   [_windowInfoLock lock];
+   {
+      _windowInfo.frameRate = frameRate;
+   }
+   [_windowInfoLock unlock];
+}
+
+
+- (void) setFrameRateHz:(CGFloat) hz
+{
+   [self setFrameRate:hz <= 0.0 ? 0.0 : 1.0 / hz];
+}
+
+
+- (CGFloat) frameRateHz
+{
+   double   frameRate;
+
+   frameRate = [self frameRate];
+   if( frameRate <= 0.0f)
+      return( 0.0f);
+   if( isinf( frameRate)) // make positive infinity
+      return( INFINITY);
+   return( (CGFloat) (1.0 / frameRate));
+}
+
+
+- (id <UIScreen>) screenOrPrimaryScreen:(BOOL) flag
+{
+   struct UIOSWindowInfo   info;
+
+   [self getOSWindowInfo:&info];
+
+   // should work for fullscreen as well I believe
+   return( [UIApp screenForFrame:info.base.frame
+           primaryIfNoneMatches:flag]);
+}
+
+
+- (id <UIScreen>) screen
+{
+   return( [self screenOrPrimaryScreen:NO]);
+}
+
+
+- (void) os_destroyWindow
+{
+   if( _window)
+   {
+      SDL_DestroyWindow( _window);
+      _window = NULL;
+   }
+}
+
+
+- (void *) os_window
+{
+   return( _window);
+}
+
+
+- (BOOL) os_tryActivateGraphicsContext
+{
+   // can be called from any thread
+   assert( _window);
+
+   if( ! [_contextLock tryLock])
+      return( NO);
+
+   if( _haveGraphicsContext)
+      SDL_GL_MakeCurrent( _window, _context);
+   return( YES);
+}
+
+
+// bind GL context of the window to the current thread
+- (void) os_activateGraphicsContext
+{
+   // can be called from any thread
+   assert( _window);
+
+   [_contextLock lock];
+   if( _haveGraphicsContext)
+      SDL_GL_MakeCurrent( _window, _context);
+}
+
+
+- (void) os_deactivateGraphicsContext
+{
+   // can be called from any thread
+   assert( _window);
+
+   if( _haveGraphicsContext)
+      SDL_GL_MakeCurrent( _window, NULL);
+   [_contextLock unlock];
+}
+
+
+- (void) os_setTitleUTF8String:(char *) s
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   s = s ? s : "";
+
+   SDL_SetWindowTitle( _window, s);
+}
+
+
+
+static char  *context_api_utf8string( int value)
+{
+   switch( value)
+   {
+   case 0   : return( "NONE");
+   case 1   : return( "GLES");
+   default  : return( "GL");
+   }
+}
+
+
+static char  *context_profile_utf8string( int value)
+{
+   switch( value)
+   {
+   case SDL_GL_CONTEXT_PROFILE_COMPATIBILITY : return( "");
+   case SDL_GL_CONTEXT_PROFILE_CORE          : return( "Core API");
+   case SDL_GL_CONTEXT_PROFILE_ES            : return( "ES API");
+   default                                   : return( "?");
+   }
+}
+
+
+struct os_context_info
+{
+   int    api;
+   int    profile;
+   int    major;
+   int    minor;
+   int    forward;
+};
+
+
+- (char *) os_contextInfoUTF8String
+{
+   struct os_context_info   info;
+   int                      flags;
+   char                     *s;
+   char                     *profile_s;
+   char                     *profile_prefix;
+   char                     *forward_s;
+   char                     *forward_prefix;
+   BOOL                     haveActivated;
+
+   assert( [NSThread mulleIsMainThread]);
+
+   memset( &info, 0, sizeof( info));
+
+   if( _context)
+   {
+      // need context active here
+      haveActivated = [self os_tryActivateGraphicsContext];
+      {
+         SDL_GL_GetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, &info.major);
+         SDL_GL_GetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, &info.minor);
+         SDL_GL_GetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, &info.profile);
+         SDL_GL_GetAttribute( SDL_GL_CONTEXT_FLAGS, &flags);
+      }
+      if( haveActivated)
+         [self os_deactivateGraphicsContext];
+
+      info.forward  = (flags & SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) ? 1 : NO;
+
+      if( info.profile == SDL_GL_CONTEXT_PROFILE_ES)
+         info.api = 1;
+      else
+         info.api = 2;
+   }
+
+   profile_s      = context_profile_utf8string( info.profile);
+   profile_prefix = *profile_s ? " " : "";
+   forward_s      = info.forward ? "forward" : "";
+   forward_prefix = *forward_s ? " " : "";
+
+   // keep string compatible with GLFW
+   s = MulleObjC_asprintf( "%s %u.%u.%u%s%s%s%s (default)",
+                           context_api_utf8string( info.api),
+                           info.major,
+                           info.minor,
+                           0,
+                           profile_prefix,
+                           profile_s,
+                           forward_prefix,
+                           forward_s);
+   return( s);
+}
+
+
+static struct
+{
+   unsigned int  key;
+   char          *value;
+   char          *inv_value;
+} attribute_map[] =
+{
+   { SDL_WINDOW_SHOWN,            "visible",     "invisible" },
+   { SDL_WINDOW_RESIZABLE,        "resizable",   "fixed"     },
+   { SDL_WINDOW_BORDERLESS,       "bare",        "decorated" },
+};
+
+
+- (char *) os_windowInfoUTF8String
+{
+   char           *values[ 5];
+   unsigned int   i;
+   char           *s;
+   NSUInteger     flags;
+   int            v;
+   BOOL           haveActivated;
+   float          opacity;
+
+   assert( [NSThread mulleIsMainThread]);
+
+   flags = SDL_GetWindowFlags( _window);
+
+   for( i = 0; i < 3; i++)
+      values[ i] = (flags & attribute_map[ i].key)
+                     ? attribute_map[ i].value
+                     : attribute_map[ i].inv_value;
+
+   SDL_GetWindowOpacity( _window, &opacity);
+   values[ 3] = opacity < 1.00 ? "transparent" : "opaque";
+
+   v = 0;
+   if( _context)
+   {
+      // need context active here
+      haveActivated = [self os_tryActivateGraphicsContext];
+      {
+         SDL_GL_GetAttribute( SDL_GL_DOUBLEBUFFER, &v);
+      }
+      if( haveActivated)
+         [self os_deactivateGraphicsContext];
+   }
+
+   values[ 4] = v == 0 ? "single" : "double";
+
+
+   s = MulleObjC_asprintf( "%s,%s,%s,%s,%s",
+                           values[ 0],
+                           values[ 1],
+                           values[ 2],
+                           values[ 3],
+                           values[ 4]);
+   return( s);
+}
+
+
+- (void) os_swapBuffers
+{
+   // can be called from any thread
+   // it'as assume that context need not be active here, but is it true ?
+   assert( _window);
+
+   // On macOS, make sure you bind 0 to the draw framebuffer before swapping
+   // the window, otherwise nothing will happen. If you aren't using
+   // glBindFramebuffer(), this is the default and you won't have to do
+   // anything extra.
+   if( _haveGraphicsContext)
+      SDL_GL_SwapWindow( _window);
+}
+
+
+- (void) os_setSwapInterval:(NSUInteger) value
+{
+   // can be called from any thread
+   if( _haveGraphicsContext)
+      SDL_GL_SetSwapInterval( (int) value);  // need for smooth pointer/control sync
+}
+
+
+- (void) os_requestClose
+{
+   SDL_Event    event;
+
+   // can be called from any thread
+   assert( _window);
+
+   event.window.type      = SDL_WINDOWEVENT;
+   event.window.windowID  = SDL_GetWindowID( _window);
+   event.window.event     = SDL_WINDOWEVENT_CLOSE;
+
+   SDL_PushEvent( &event);
+}
+
+
+- (BOOL) os_windowShouldClose
+{
+   // can be called from any thread
+   assert( _window);
+
+   return( _windowShouldClose);
+}
+
+
+- (void) applicationDidAddWindow
+{
+   // ignore
+}
+
+
+- (void) applicationDidRemoveWindow
+{
+   [self mullePerformFinalize];
+}
+
+
+
+- (BOOL) shouldClose
+{
+   return( _windowShouldClose);
+}
+
+
+- (void) os_show
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_ShowWindow( _window);
+}
+
+
+- (void) os_hide
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_HideWindow( _window);
+}
+
+
+- (CGPoint) os_windowPosition
+{
+   int   x;
+   int   y;
+
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_GetWindowPosition( _window, &x, &y);
+   return( CGPointMake( x, y));
+}
+
+
+- (CGSize) os_windowSize
+{
+   int   w;
+   int   h;
+
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_GetWindowSize( _window, &w, &h);
+   return( CGSizeMake( w, h));
+}
+
+
+- (CGRect) os_windowFrame
+{
+   int      x;
+   int      y;
+   int      w;
+   int      h;
+   CGRect   frame;
+
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_GetWindowPosition( _window, &x, &y);
+   SDL_GetWindowSize( _window, &w, &h);  // just to be sure...
+
+   frame.origin = CGPointMake( x, y);
+   frame.size   = CGSizeMake( w, h);
+   return( frame);
+}
+
+
+- (void) os_setWindowPosition:(CGPoint) origin
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetWindowPosition( _window, (int) origin.x, (int) origin.y);
+}
+
+
+- (void) os_setWindowSize:(CGSize) size
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetWindowSize( _window, (int) size.width, (int) size.height);
+}
+
+
+- (void) os_setWindowFrame:(CGRect) rect
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetWindowPosition( _window, (int) rect.origin.x, (int) rect.origin.y);
+   SDL_SetWindowSize( _window, (int) rect.size.width, (int) rect.size.height);
+}
+
+
+- (struct CGBitmapSize) os_framebufferSize
+{
+   int   w;
+   int   h;
+
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_GL_GetDrawableSize( _window, &w, &h);  // just to be sure...
+   return( CGBitmapSizeMake( w, h));
+}
+
+
+- (CGVector) os_UIScale
+{
+   float xscale, yscale;
+
+//   glfwGetWindowContentScale( _window, &xscale, &yscale);
+//   return( CGVectorMake( xscale, yscale));
+   return( CGVectorMake( 1.0, 1.0));
+}
+
+
+//
+// OS Pasteboard
+// prefix with os ?
+- (char *) pasteboardCString
+{
+   char   *s;
+
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   s = (char *) SDL_GetClipboardText();
+   if( s)
+      s = MulleObjCAutoreleaseAllocation( s, &SDL_allocator);
+   return( s);
+}
+
+
+- (void) setPasteboardCString:(char *) s
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetClipboardText( s ? s : "");
+}
+
+
+//
+// This flag is set by the OS (or the window thread) to indicate that
+// either the most current offscreen buffer should be now copied to the
+// foreground window (thread) or that everything needs to be drawn
+// (direct)
+//
+- (void) setNeedsRefresh
+{
+   _mulle_atomic_pointer_write( &_needsRefresh, (void *) 1);
+
+   //
+   // this should preempt a waiting UIApplication (unless busy executing
+   // events, which it shouldn't :) and then it will ask us if we need
+   // to draw the frame...
+   //
+   [UIEvent os_sendEmptyEvent];
+}
+
+
+- (mulle_relativetime_t) displayFrameIfNeeded:(mulle_absolutetime_t) now
+{
+   mulle_relativetime_t   diff;
+   mulle_relativetime_t   left;
+   mulle_relativetime_t   frameRate;
+
+   assert( [NSThread mulleIsMainThread]);
+
+   frameRate = [self frameRate];
+
+   if( _mulle_atomic_pointer_read( &_needsRefresh) == NULL)
+   {
+      // if we don't need a refresh, check if we can wait another frame.
+      // if yes, return the temporal distance.
+      //
+      diff = (now - _lastSwapBuffersTimestamp);
+      assert( now > _lastSwapBuffersTimestamp);
+
+      left = frameRate - diff;
+
+//      fprintf( stderr, "%p - frameRate:%.4f now:%.4f last:%.4f diff:%.4f left %.4fs\n",
+//                           self, _frameRate, now, _lastSwapBuffersTimestamp, diff, left);
+
+      if( left > 0.0)
+         return( left);
+   }
+
+   // reset to 0, if this fails.. hmm a) it shouldn't b) it should if we
+   // are framerate refreshing c) if it physically fails, just redraw again
+   // next time, someone wants it maybe
+   _mulle_atomic_pointer_cas( &_needsRefresh, (void *) 0, (void *) 1);
+
+   [self os_activateGraphicsContext];
+   {
+     (*self->_frameCallback)( self);
+     [self os_swapBuffers];
+   }
+   [self os_deactivateGraphicsContext];
+
+   _lastSwapBuffersTimestamp = now;  // or do we need ..._now() here ?
+
+//   fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
+//                           self, now, mulle_absolutetime_now());
+
+   return( frameRate);
+}
+
+
+- (void) setWindowEventsCallback:(SDLOSWindowEventCallback_t) callback
+{
+   _windowEventsCallback = callback;
+   if( callback)
+      [self os_initWindowEvents];
+}
+
+
+- (void) setOtherRetainedEventsCallback:(SDLOSWindowRetainedEventCallback_t) callback
+{
+   _otherRetainedEventsCallback = callback;
+   if( callback)
+      [self os_initInputEvents];
+}
+
+
+- (void) eventHandlingWithFrameRate:(mulle_relativetime_t) frameRate
+{
+   // SDLOS windows handles events immediately
+   // with the above callbacks
+}
+
+
+- (void) writeOSWindowPropertyChangesIfNeeded
+{
+   // SDLOS windows property changes immediately
+}
+
+@end
