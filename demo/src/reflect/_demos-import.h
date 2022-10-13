@@ -13,13 +13,13 @@
 
 // You can tweak the following #import with these commands.
 // (Use 418314DC-B168-4745-9384-FEBB8EB0D4AA instead of MulleSDL if there are duplicate entries)
-//    remove:             `mulle-sde dependency mark MulleSDL no-header`
-//    rename:             `mulle-sde dependency|library set MulleSDL include whatever.h`
-//    reorder:            `mulle-sde dependency move MulleSDL <up|down>`
+//    remove #import: : `mulle-sde dependency mark MulleSDL no-header`
+//    rename:              `mulle-sde dependency|library set MulleSDL include whatever.h`
+//    reorder:             `mulle-sde dependency move MulleSDL <up|down>`
 //    toggle #import:     `mulle-sde dependency mark MulleSDL [no-]import`
-//    toggle public:      `mulle-sde dependency mark MulleSDL [no-]public`
-//    toggle optional:    `mulle-sde dependency mark MulleSDL [no-]require`
-//    remove for platform:`mulle-sde dependency mark MulleSDL no-platform-<uname>`
+//    toggle public:       `mulle-sde dependency mark MulleSDL [no-]public`
+//    toggle optional:     `mulle-sde dependency mark MulleSDL [no-]require`
+//    remove for platform: `mulle-sde dependency mark MulleSDL no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleSDL/MulleSDL.h>   // MulleSDL
 

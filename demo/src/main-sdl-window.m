@@ -3,7 +3,14 @@
 #include <string.h>
 #include <stdio.h>
 
-#include <GL/glew.h>
+#define GL_GLEXT_PROTOTYPES
+#ifdef __APPLE__
+# include <OpenGL/gl.h>
+# include <OpenGL/glext.h>
+#else
+# include <GL/gl.h>
+# include <GL/glext.h>
+#endif
 
 
 /*
@@ -14,9 +21,9 @@
  *
  * The only interesting thing happening is the output of the fprintf.
  */
-static void   frameCallback( SDLOSWindow *window)
+static int   frameCallback( SDLOSWindow *window)
 {
-   struct CGBitmapSize   framebufferSize;
+   struct MulleIntegerSize   framebufferSize;
 
    framebufferSize = [window os_framebufferSize];
    glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
@@ -25,6 +32,7 @@ static void   frameCallback( SDLOSWindow *window)
 
    mulle_fprintf( stderr, " %s : %@ @%.3f\n",
          __PRETTY_FUNCTION__, window, mulle_absolutetime_now());
+   return( 0);
 }
 
 

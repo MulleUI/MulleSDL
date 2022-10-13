@@ -1,0 +1,3 @@
+mulle-testallocator;${MULLE_TESTALLOCATOR_NODETYPE:-tar};no-import,no-singlephase;06A7ABBF-2A3F-45A3-B5CF-C6AA1443340B;${MULLE_TESTALLOCATOR_URL:-https://github.com/mulle-core/mulle-testallocator/archive/${MULLE_TAG}.tar.gz};;${MULLE_TESTALLOCATOR_TAG:-latest};;
+MulleSDL;${MULLE_SDL_NODETYPE:-tar};;451A3B50-A403-446C-819C-B84073CFF6E2;${MULLE_SDL_URL:-https://github.com/MulleUI/MulleSDL/archive/${MULLE_TAG}.tar.gz};;${MULLE_SDL_TAG:-latest};;
+Foundation-startup;${FOUNDATION_STARTUP_NODETYPE:-tar};no-dynamic-link,no-header,no-intermediate-link;BDC01EF2-C915-4C18-B869-7E82DB71D7A6;${FOUNDATION_STARTUP_URL:-https://github.com/MulleFoundation/Foundation-startup/archive/${MULLE_TAG}.tar.gz};${FOUNDATION_STARTUP_BRANCH};${FOUNDATION_STARTUP_TAG:-latest};;

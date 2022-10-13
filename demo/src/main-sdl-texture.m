@@ -3,7 +3,14 @@
 #include <math.h>
 
 
-#include <GL/glew.h>
+#define GL_GLEXT_PROTOTYPES
+#ifdef __APPLE__
+# include <OpenGL/gl.h>
+# include <OpenGL/glext.h>
+#else
+# include <GL/gl.h>
+# include <GL/glext.h>
+#endif
 
 
 /*
@@ -204,7 +211,7 @@ static void   timerCallback( NSTimer *timer, id userInfo)
 // This is new.
 static void   receiveWindowEvents( SDLOSWindow *window, UIWindowEvent *event)
 {
-   struct CGBitmapSize   size;
+   struct MulleIntegerSize   size;
 
    switch( [event windowEventType])
    {
@@ -255,7 +262,9 @@ int   main( int argc, char *argv[])
                                                    repeatInterval:delay/1000.0
                                                          callback:timerCallback 
                                                          userInfo:window] autorelease];
-      [app addTimer:timer];                                                 
+      [app addTimer:timer
+   forTimerReceiver:app];
+
 //    glutTimerFunc(delay, timer, 0);
 
       [window os_activateGraphicsContext];

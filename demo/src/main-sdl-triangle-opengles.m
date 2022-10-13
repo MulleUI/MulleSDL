@@ -175,7 +175,7 @@ static void   init_scene( void)
 
 static void   display( SDLOSWindow *gWindow)
 {
-   struct CGBitmapSize    framebufferSize;
+   struct MulleIntegerSize    framebufferSize;
    float                  ratio;
    mulle_absolutetime_t   now;
 
@@ -233,11 +233,7 @@ static void   usage( char *argv0)
 "   --compat     :\n"
 "\n"
 "   --no-forward :\n"
-"   --forward    :\n"
-"\n"
-"   --native     :\n"
-"   --egl        :\n"
-"   --mesa       :\n", s);
+"   --forward    :\n", s);
       exit( 1);
 }
 
@@ -310,23 +306,6 @@ int   main( int argc, char *argv[])
       if( ! strcmp( argv[ i], "--forward"))
       {
          hints = SDLGraphicsHintsBySettingForward( hints, 1);
-         continue;
-      }
-
-      // lib     : SDL_CONTEXT_CREATION_API    (0=native,1=egl,2=mesa)
-      if( ! strcmp( argv[ i], "--native"))
-      {
-         hints = SDLGraphicsHintsBySettingAPILibrary( hints, 0);
-         continue;
-      }
-      if( ! strcmp( argv[ i], "--egl"))
-      {
-         hints = SDLGraphicsHintsBySettingAPILibrary( hints, 1);
-         continue;
-      }
-      if( ! strcmp( argv[ i], "--mesa"))
-      {
-         hints = SDLGraphicsHintsBySettingAPILibrary( hints, 2);
          continue;
       }
 

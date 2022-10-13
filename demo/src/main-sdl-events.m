@@ -1,6 +1,13 @@
 #import "import.h"
 
-#include <GL/glew.h>
+#define GL_GLEXT_PROTOTYPES
+#ifdef __APPLE__
+# include <OpenGL/gl.h>
+# include <OpenGL/glext.h>
+#else
+# include <GL/gl.h>
+# include <GL/glext.h>
+#endif
 
 /*
  * MEMO: This version uses SDLOSWindow, it's just the base
@@ -32,7 +39,7 @@ static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
 
 static void   renderFrame( SDLOSWindow *window)
 {
-   struct CGBitmapSize   framebufferSize;
+   struct MulleIntegerSize   framebufferSize;
 
    framebufferSize = [window os_framebufferSize];
    glViewport( 0, 0, framebufferSize.width, framebufferSize.height);

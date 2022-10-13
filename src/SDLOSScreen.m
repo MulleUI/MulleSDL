@@ -87,9 +87,9 @@
       }
       else
       {
-         _info.frame.origin  = CGBitmapPointGetPoint( [self os_position]);
+         _info.frame.origin  = CGPointMakeWithIntegerPoint( [self os_position]);
          _info.frame.size    = CGSizeMake( mode.w, mode.h);
-         _info.canvas        = CGBitmapRectGetRect( [self os_canvas]);
+         _info.canvas        = CGRectMakeWithIntegerRect( [self os_canvas]);
          _info.contentScale  = [self os_contentScale];
          _info.physicalSize  = [self os_physicalSize];
          _info.dpi           = [self os_dpi];
@@ -285,7 +285,7 @@
 }
 
 
-- (struct CGBitmapRect) os_canvas
+- (struct MulleIntegerRect) os_canvas
 {
    SDL_Rect   rect;
 
@@ -294,14 +294,14 @@
    if( SDL_GetDisplayUsableBounds( _displayIndex, &rect))
    {
       fprintf( stderr, "%s\n", SDL_GetError());
-      return( CGBitmapRectZero);
+      return( MulleIntegerRectZero);
    }
 
-   return( CGBitmapRectMake( rect.x, rect.y, rect.w, rect.h));
+   return( MulleIntegerRectMake( rect.x, rect.y, rect.w, rect.h));
 }
 
 
-- (struct CGBitmapPoint) os_position
+- (struct MulleIntegerPoint) os_position
 {
    SDL_Rect   rect;
 
@@ -310,10 +310,10 @@
    if( SDL_GetDisplayBounds( _displayIndex, &rect))
    {
       fprintf( stderr, "%s\n", SDL_GetError());
-      return( CGBitmapPointZero);
+      return( MulleIntegerPointZero);
    }
 
-   return( CGBitmapPointMake( rect.x, rect.y));
+   return( MulleIntegerPointMake( rect.x, rect.y));
 }
 
 

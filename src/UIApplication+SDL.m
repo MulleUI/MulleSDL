@@ -38,7 +38,7 @@
 }
 
 
-+ (void) os_terminate
++ (void) os_deinitialize
 {
    // this doesn't exit the app,
 
@@ -64,5 +64,32 @@
 {
 }
 
+
+
+- (void *) os_createStandardCursor:(UICursorStandardShape) shape
+{
+   int   sdlShape;
+
+   assert( [NSThread mulleIsMainThread]);
+
+   switch( shape)
+   {
+   default                       : sdlShape = SDL_SYSTEM_CURSOR_ARROW; break;
+   case UICursorTextInput        : sdlShape = SDL_SYSTEM_CURSOR_IBEAM; break;
+   case UICursorDrag             : sdlShape = SDL_SYSTEM_CURSOR_HAND; break;
+   case UICursorHorizontalResize : sdlShape = SDL_SYSTEM_CURSOR_SIZEWE; break;
+   case UICursorVerticalResize   : sdlShape = SDL_SYSTEM_CURSOR_SIZENS; break;
+   }
+
+   return( SDL_CreateSystemCursor( sdlShape));
+}
+
+
+- (void) os_destroyCursor:(void *) cursor
+{
+   assert( [NSThread mulleIsMainThread]);
+
+   SDL_FreeCursor( cursor);
+}
 
 @end

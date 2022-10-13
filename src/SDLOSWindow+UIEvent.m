@@ -34,7 +34,7 @@ void   SDLOSWindowEventDefaultCallback( SDLOSWindow *window, UIWindowEvent *even
 void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
                                                  NS_CONSUMED UIEvent *retainedEvent)
 {
-   [window->_eventsReceiver handleRetainedEvent:retainedEvent];
+   [window->_eventsReceiver receiveRetainedEvent:retainedEvent];
 }
 
 
@@ -53,8 +53,12 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
    id <UIScreen>           screen;
    UIApplication           *app;
 
-   app                     = [UIApplication sharedInstance];
-   screen                  = [app screenForFrame:_windowInfo.base.frame
+// for tests we don't want to force +sharedInstance
+#ifdef DEBUG
+   if( ! UIApp)
+      MulleUILog( "UIApp is not available, as +sharedInstance hasn't been called.");
+#endif
+   screen                  = [UIApp screenForFrame:_windowInfo.base.frame
                             primaryIfNoneMatches:YES];
    _windowInfo.refreshRate = screen ? [screen refreshRate] : (1.0 / 60.0);
 }
@@ -96,18 +100,18 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 - (void) _windowMoveCallback:(SDL_WindowEvent *) sdlEvent
 {
    UIWindowEvent          *event;
-   struct CGBitmapPoint   position;
+   struct MulleIntegerPoint   position;
 
 #ifdef CALLBACK_DEBUG
    MulleUILogThisMethod();
 #endif
 
-   position = CGBitmapPointMake( sdlEvent->data1, sdlEvent->data2);
+   position = MulleIntegerPointMake( sdlEvent->data1, sdlEvent->data2);
 
 //   fprintf( stderr, "%p moved: x=%d y=%d\n", self, xpos, ypos);
    [_windowInfoLock lock];
    {
-      _windowInfo.base.frame.origin = CGBitmapPointGetPoint( position);
+      _windowInfo.base.frame.origin = CGPointMakeWithIntegerPoint( position);
       [self _updateWindowRefreshRate];
    }
    [_windowInfoLock unlock];
@@ -120,33 +124,36 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 - (void) _windowResizeCallback:(SDL_WindowEvent *) sdlEvent
 {
    UIWindowEvent         *event;
-   struct CGBitmapSize   size;
+   struct MulleIntegerSize   size;
 
 #if defined( CALLBACK_DEBUG) || defined( RESIZE_CALLBACK_DEBUG)
     MulleUILog( "w=%d h=%d", sdlEvent->data1, sdlEvent->data2);
 #endif
 
-   size = CGBitmapSizeMake( sdlEvent->data1, sdlEvent->data2);
+   size = MulleIntegerSizeMake( sdlEvent->data1, sdlEvent->data2);
 
    // this assert can fail... it doesn't fail often but it can.
    // reason being, because the window manager is resizing in another
    // process
 
-   // assert( CGSizeEqualToSize( [self os_windowSize], CGBitmapSizeGetSize( size)));
+   // assert( CGSizeEqualToSize( [self os_windowSize], CGSizeMakeWithIntegerSize( size)));
    [_windowInfoLock lock];
    {
-      _windowInfo.base.frame.size = CGBitmapSizeGetSize( size);
+      _windowInfo.base.frame.size = CGSizeMakeWithIntegerSize( size);
       [self _updateWindowRefreshRate];
    }
    [_windowInfoLock unlock];
 
    event = [[[UIWindowResizeEvent alloc] initWithSize:size] autorelease];
+
+   // probably ?
+   _uninitializedFramebuffer = YES;
    _windowEventsCallback( self, event);
 }
 
 
 //
-//- (void) _windowFramebufferResizeCallback:(struct CGBitmapSize) size
+//- (void) _windowFramebufferResizeCallback:(struct MulleIntegerSize) size
 //{
 //   UIWindowEvent   *event;
 //
@@ -176,8 +183,8 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 #endif
 
    event = [[[UIWindowRefreshEvent alloc] init] autorelease];
-//   [self handleRetainedEvent:event];
-
+//   [self receiveRetainedEvent:event];
+   _uninitializedFramebuffer = YES;
    _windowEventsCallback( self, event);
 }
 
@@ -404,40 +411,6 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 }
 
 
-- (void) _keyCallback:(SDL_KeyboardEvent *) sdlEvent
-{
-   UIEvent       *event;
-   int           x, y;
-   NSUInteger    modifiers;
-   NSUInteger    key;
-   NSUInteger    scanCode;
-   NSUInteger    action;
-
-#ifdef CALLBACK_DEBUG
-   MulleUILogThisMethod();
-#endif
-
-   if( self->_discardEventsMask & UIEventTypePresses)
-      return;
-
-   modifiers = mapModifierState( sdlEvent->keysym.mod);
-   key       = mapKeyCode( sdlEvent->keysym.sym);
-   scanCode  = mapScanCode( sdlEvent->keysym.scancode);
-   action    = sdlEvent->state == SDL_RELEASED
-                  ? UIEventButtonActionUp
-                  : (sdlEvent->repeat ? UIEventButtonActionRepeat
-                                      : UIEventButtonActionDown);
-
-   SDL_GetMouseState( &x, &y);
-
-   event = [[UIKeyboardEvent alloc] initWithLocationInWindow:CGPointMake( x, y)
-                                                   modifiers:modifiers
-                                                         key:key
-                                                    scanCode:scanCode
-                                                      action:action];
-  _otherRetainedEventsCallback( self, event);
-}
-
 
 //// dunno
 //- (void) _charCallback:(unsigned int) codepoint
@@ -457,12 +430,32 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 //  _otherRetainedEventsCallback( self, event);
 //}
 
+static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputState *state, 
+                                                              SDL_MouseButtonEvent * sdlEvent,
+                                                              CGPoint locationInWindow)
+{
+   state->locationInWindow  = locationInWindow;
+   state->buttonStates      = 0;
+   if( sdlEvent->state & SDL_BUTTON_LMASK)
+      state->buttonStates  |= 1L << UIEventMouseButtonLeft;
+   if( sdlEvent->state & SDL_BUTTON_RMASK)
+      state->buttonStates  |= 1L << UIEventMouseButtonRight;
+   if( sdlEvent->state & SDL_BUTTON_MMASK)
+      state->buttonStates  |= 1L << UIEventMouseButtonMiddle;
+
+   if( sdlEvent->state & SDL_BUTTON_X1MASK)
+      state->buttonStates  |= 1L << SDL_BUTTON_X1;
+   if( sdlEvent->state & SDL_BUTTON_X2MASK)
+      state->buttonStates  |= 1L << SDL_BUTTON_X2;
+   state->keyModifiers      = os_modifierState(); 
+}
 
 
 - (void) _mouseButtonCallback:(SDL_MouseButtonEvent *) sdlEvent
 {
-   UIEvent       *event;
-   NSUInteger    button;
+   UIEvent               *event;
+   NSUInteger            button;
+   struct UIInputState   inputState;
 
 #if defined( CALLBACK_DEBUG)
    MulleUILogThisMethod();
@@ -480,10 +473,11 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
    case SDL_BUTTON_RIGHT  : button = UIEventMouseButtonRight; break;
    }
 
-   event = [[UIMouseButtonEvent alloc] initWithLocationInWindow:CGPointMake( sdlEvent->x, sdlEvent->y)
-                                                      modifiers:os_modifierState()
-                                                         button:button
-                                                         action:sdlEvent->type == SDL_MOUSEBUTTONDOWN
+   _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
+
+   event = [[UIMouseButtonEvent alloc] initWithInputState:&inputState
+                                                   button:button
+                                                   action:sdlEvent->type == SDL_MOUSEBUTTONDOWN
                                                                   ? UIEventButtonActionDown
                                                                   : UIEventButtonActionUp];
   _otherRetainedEventsCallback( self, event);
@@ -492,11 +486,33 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 }
 
 
+static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputState *state, 
+                                                              SDL_MouseMotionEvent * sdlEvent,
+                                                              CGPoint locationInWindow)
+{
+   state->locationInWindow  = locationInWindow;
+   state->buttonStates      = 0;
+
+   if( sdlEvent->state & SDL_BUTTON_LMASK)
+      state->buttonStates |= 1L << UIEventMouseButtonLeft;
+   if( sdlEvent->state & SDL_BUTTON_RMASK)
+      state->buttonStates |= 1L << UIEventMouseButtonRight;
+   if( sdlEvent->state & SDL_BUTTON_MMASK)
+      state->buttonStates |= 1L << UIEventMouseButtonMiddle;
+
+   if( sdlEvent->state & SDL_BUTTON_X1MASK)
+      state->buttonStates |= 1L << SDL_BUTTON_X1;
+   if( sdlEvent->state & SDL_BUTTON_X2MASK)
+      state->buttonStates |= 1L << SDL_BUTTON_X2;
+   state->keyModifiers      = os_modifierState(); 
+}
+
+
 - (void) _mouseMotionCallback:(SDL_MouseMotionEvent *) sdlEvent
 {
-   UIEvent     *event;
-   CGRect       frame;
-   NSUInteger   buttonStates;
+   UIEvent               *event;
+   CGRect                frame;
+   struct UIInputState   inputState;
 
 #if defined( CALLBACK_DEBUG) && defined( MOUSE_MOTION_CALLBACK_DEBUG)
    mulle_fprintf( stderr, "%s %@ (%.1f, %.1f)\n", __PRETTY_FUNCTION__, self, pos.x, pos.y);
@@ -512,36 +528,33 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
    if( self->_discardEventsMask & UIEventTypeMotion)
       return;
 
-   buttonStates = 0;
-   if( sdlEvent->state & SDL_BUTTON_LMASK)
-      buttonStates |= 1L << UIEventMouseButtonLeft;
-   if( sdlEvent->state & SDL_BUTTON_RMASK)
-      buttonStates |= 1L << UIEventMouseButtonRight;
-   if( sdlEvent->state & SDL_BUTTON_MMASK)
-      buttonStates |= 1L << UIEventMouseButtonMiddle;
-
-   if( sdlEvent->state & SDL_BUTTON_X1MASK)
-      buttonStates |= 1L << SDL_BUTTON_X1;
-   if( sdlEvent->state & SDL_BUTTON_X2MASK)
-      buttonStates |= 1L << SDL_BUTTON_X2;
-
+   _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
    // TODO: wrap in autorelease pool ?
    //       + event don't leak if someone throws
    //       - latency
-   event = [[UIMouseMotionEvent alloc] initWithLocationInWindow:CGPointMake( sdlEvent->x, sdlEvent->y)
-                                                      modifiers:os_modifierState()
-                                                   buttonStates:buttonStates];
+   event = [[UIMouseMotionEvent alloc] initWithInputState:&inputState];
   _otherRetainedEventsCallback( self, event);
+}
+
+
+static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState *state, 
+                                                             SDL_MouseWheelEvent * sdlEvent,
+                                                             CGPoint locationInWindow)
+{
+   state->locationInWindow  = locationInWindow;
+   state->buttonStates      = 0;
+   state->keyModifiers      = os_modifierState(); 
 }
 
 
 - (void) _mouseScrollCallback:(SDL_MouseWheelEvent *) sdlEvent
 {
-   UIEvent    *event;
-   CGPoint    offset;
-   CGPoint    scrollOffset;
-   CGFloat    sensitivity;
-   int        x, y;
+   UIEvent               *event;
+   CGPoint               offset;
+   CGPoint               scrollOffset;
+   CGFloat               sensitivity;
+   int                   x, y;
+   struct UIInputState   inputState;
 
 #ifdef CALLBACK_DEBUG
    MulleUILogThisMethod();
@@ -566,9 +579,56 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 
    SDL_GetMouseState( &x, &y);
 
-   event = [[UIMouseScrollEvent alloc] initWithLocationInWindow:CGPointMake( x, y)
-                                                      modifiers:os_modifierState()
-                                                   scrollOffset:scrollOffset];
+   _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake( x, y));
+
+   event = [[UIMouseScrollEvent alloc] initWithInputState:&inputState
+                                             scrollOffset:scrollOffset];
+   _otherRetainedEventsCallback( self, event);
+}
+
+
+static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *state, 
+                                                           SDL_KeyboardEvent *sdlEvent,
+                                                           CGPoint locationInWindow)
+{
+   state->locationInWindow  = locationInWindow;
+   state->buttonStates      = 0;
+   state->keyModifiers      = mapModifierState( sdlEvent->keysym.mod); 
+}
+
+
+
+- (void) _keyCallback:(SDL_KeyboardEvent *) sdlEvent
+{
+   UIEvent               *event;
+   int                   x, y;
+   NSUInteger            modifiers;
+   NSUInteger            key;
+   NSUInteger            scanCode;
+   NSUInteger            action;
+   struct UIInputState   inputState;
+
+#ifdef CALLBACK_DEBUG
+   MulleUILogThisMethod();
+#endif
+
+   if( self->_discardEventsMask & UIEventTypePresses)
+      return;
+
+   key       = mapKeyCode( sdlEvent->keysym.sym);
+   scanCode  = mapScanCode( sdlEvent->keysym.scancode);
+   action    = sdlEvent->state == SDL_RELEASED
+                  ? UIEventButtonActionUp
+                  : (sdlEvent->repeat ? UIEventButtonActionRepeat
+                                      : UIEventButtonActionDown);
+
+   SDL_GetMouseState( &x, &y);
+   _UIInputStateInitWithSDLKeyboardEvent( &inputState, sdlEvent, CGPointMake( x, y));
+
+   event = [[UIKeyboardEvent alloc] initWithInputState:&inputState
+                                                   key:key
+                                              scanCode:scanCode
+                                                action:action];
   _otherRetainedEventsCallback( self, event);
 }
 

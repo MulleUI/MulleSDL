@@ -11,7 +11,7 @@
 
 @interface SDLOSWindow( UIEventFuture)
 
-- (void) _windowFramebufferResizeCallback:(struct CGBitmapSize) size;
+- (void) _windowFramebufferResizeCallback:(struct MulleIntegerSize) size;
 
 @end
 
@@ -21,9 +21,15 @@
 
 struct mulle_allocator   SDL_allocator;
 
+static void   free_bounce( void *block, struct mulle_allocator *allocator)
+{
+   SDL_free( block);
+}
+
+
 + (void) load
 {
-   SDL_allocator.free = SDL_free;
+   SDL_allocator.free = free_bounce;
 }
 
 static struct
@@ -33,21 +39,22 @@ static struct
 
 
 // as we don't know, if we even use OpenGL here
-static void   defaultFrameCallback( SDLOSWindow *window)
+static int   defaultFrameCallback( SDLOSWindow *window)
 {
    fprintf( stderr, "The SDL window needs a frameCallback.\n"
 "Typically you can use something like this with OpenGL:\n"
-"   static void  frameCallback( SDLOSWindow *window)\n"
+"   static int  frameCallback( SDLOSWindow *window)\n"
 "   {\n"
-"      struct CGBitmapSize   framebufferSize;\n"
+"      struct MulleIntegerSize   framebufferSize;\n"
 "\n"
 "      framebufferSize = [window os_framebufferSize];\n"
 "      glViewport( 0, 0, framebufferSize.width, framebufferSize.height);\n"
 "      glClearColor( 0, 0, 0, 0);\n"
 "      glClear( GL_COLOR_BUFFER_BIT);\n"
+"      return( 0);  // or 1, if you are animating\n"
 "   }\n"
 "\n"
-"   [glfwWindow setFrameCallback:frameCallback];\n"
+"   [window setFrameCallback:frameCallback];\n"
 "\n");
    abort();
 }
@@ -66,7 +73,7 @@ static void   defaultFrameCallback( SDLOSWindow *window)
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
                        styleMask:(NSUInteger) styleMask
-                   graphicsHints:(enum SDLGraphicsHints) graphicsHints
+                   graphicsHints:(SDLGraphicsHints) graphicsHints
 {
    return( [[[self alloc] initWithFrame:frame
                         titleUTF8String:title
@@ -78,7 +85,7 @@ static void   defaultFrameCallback( SDLOSWindow *window)
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
                        styleMask:(NSUInteger) styleMask
-                   graphicsHints:(enum SDLGraphicsHints) graphicsHints
+                   graphicsHints:(SDLGraphicsHints) graphicsHints
                    sharingWindow:(id <UIOSWindow>) sharingWindow
 {
    return( [[[self alloc] initWithFrame:frame
@@ -97,7 +104,7 @@ static void   break_on_me( void)
 
 
 
-static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
+static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 {
    int   forward;
    int   major;
@@ -141,7 +148,7 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 - (instancetype) initWithFrame:(CGRect) frame
                titleUTF8String:(char *) title
                      styleMask:(NSUInteger) styleMask
-                 graphicsHints:(enum SDLGraphicsHints) hints
+                 graphicsHints:(SDLGraphicsHints) hints
                  sharingWindow:(id <UIOSWindow>) sharingWindow
 {
    int          profile;
@@ -160,6 +167,14 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    assert( [NSThread mulleIsMainThread]);
 
+   // convenience for code that doesn't call [UIApplication sharedInstance]
+   // at the very start.
+   if( ! UIApp)
+   {
+      [UIApplication sharedInstance];
+      assert( UIApp);
+   }
+
 #ifdef DEBUG
    break_on_me();
 #endif
@@ -173,6 +188,9 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    if( ! styleMask)
       styleMask = SDLOSWindowStyleMaskDefault;
+
+   // On Apple's OS X you must set the NSHighResolutionCapable Info.plist
+   // property to YES, otherwise you will not receive a High DPI OpenGL canvas.
 
    windowFlags = SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI;
 
@@ -344,9 +362,11 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    _backend                     = getWindowBackend( self);
    _frameCallback               = defaultFrameCallback;
    _haveGraphicsContext         = _context ? YES : NO;
+   _inputState.locationInWindow = CGPointMake( -1.0, -1.0);
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
    _styleMask                   = styleMask;
+   _uninitializedFramebuffer    = YES;
    _windowEventsCallback        = SDLOSWindowEventDefaultCallback;
 
    assert( (SDLGraphicsHintsGetAPI( hints) == SDLOSWindowNoAPI && ! _haveGraphicsContext)
@@ -366,7 +386,6 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    [self updateWindowInfo];
 
-
    _contextLock = [NSLock new];     // NSRecursiveLock ?
    SDL_GL_MakeCurrent( NULL, NULL); // turn off to be consistent with lock
 
@@ -380,7 +399,7 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 - (instancetype) initWithFrame:(CGRect) frame
                titleUTF8String:(char *) title
                      styleMask:(NSUInteger) styleMask
-                 graphicsHints:(enum SDLGraphicsHints) hints
+                 graphicsHints:(SDLGraphicsHints) hints
 {
    return( [self initWithFrame:frame
                titleUTF8String:title
@@ -433,9 +452,9 @@ static enum UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 }
 
 
-- (NSInteger) shareId
+- (NSInteger) shareID
 {
-   return( _sharingWindow ? [_sharingWindow shareId] : _shareId);
+   return( _sharingWindow ? [_sharingWindow shareID] : _shareId);
 }
 
 
@@ -758,7 +777,11 @@ static struct
    // glBindFramebuffer(), this is the default and you won't have to do
    // anything extra.
    if( _haveGraphicsContext)
-      SDL_GL_SwapWindow( _window);
+   {
+      // https://github.com/glfw/glfw/issues/2109
+      if( (SDL_GetWindowFlags( _window) & (SDL_WINDOW_SHOWN|SDL_WINDOW_HIDDEN)) == SDL_WINDOW_SHOWN)
+         SDL_GL_SwapWindow( _window);
+   }
 }
 
 
@@ -794,13 +817,13 @@ static struct
 }
 
 
-- (void) applicationDidAddWindow
+- (void) applicationDidAddWindow:(UIApplication *) app
 {
    // ignore
 }
 
 
-- (void) applicationDidRemoveWindow
+- (void) applicationDidRemoveWindow:(UIApplication *) app
 {
    [self mullePerformFinalize];
 }
@@ -905,7 +928,7 @@ static struct
 }
 
 
-- (struct CGBitmapSize) os_framebufferSize
+- (struct MulleIntegerSize) os_framebufferSize
 {
    int   w;
    int   h;
@@ -914,7 +937,7 @@ static struct
    assert( _window);
 
    SDL_GL_GetDrawableSize( _window, &w, &h);  // just to be sure...
-   return( CGBitmapSizeMake( w, h));
+   return( MulleIntegerSizeMake( w, h));
 }
 
 
@@ -1007,7 +1030,7 @@ static struct
 
    [self os_activateGraphicsContext];
    {
-     (*self->_frameCallback)( self);
+     disAnimate = (*self->_frameCallback)( self);
      [self os_swapBuffers];
    }
    [self os_deactivateGraphicsContext];
@@ -1017,7 +1040,7 @@ static struct
 //   fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
 //                           self, now, mulle_absolutetime_now());
 
-   return( frameRate);
+   return( didAnimate ? _windowInfo.frameRate : frameRate);
 }
 
 

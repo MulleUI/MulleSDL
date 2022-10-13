@@ -27,7 +27,7 @@
 // profile : SDL_OPENGL_PROFILE          (0=any, 1=core, 2=compat)
 // forward : SDL_OPENGL_FORWARD_COMPAT   (0=NO, 1=YES)
 // api     : SDL_CLIENT_API              (0=default, 1=NONE, 2=OpenGLES, 3=OpenGL)
-// lib     : SDL_CONTEXT_CREATION_API    (0=native,1=egl,2=mesa)
+// lib     : SDL_CONTEXT_CREATION_API    (0=default, 1=native, 2=egl, 3=mesa)
 // major   : SDL_CONTEXT_VERSION_MAJOR
 // minor   : SDL_CONTEXT_VERSION_MINOR
 
@@ -42,7 +42,7 @@
 //
 // SDL_DEFAULT_CONTEXT is often the best choice
 //
-enum SDLGraphicsHints
+typedef NS_ENUM( NSUInteger, SDLGraphicsHints)
 {
    SDL_DEFAULT_CONTEXT = 0,
    SDL_NO_CONTEXT      = SDLGraphicsHintsMake( 0, 0, 1, 0, 0, 0),
@@ -53,38 +53,38 @@ enum SDLGraphicsHints
 };
 
 
-static int SDLGraphicsHintsGetProfile( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetProfile( SDLGraphicsHints t)
 {
    return( (t >> 30) & 0x3);
 }
 
-static int SDLGraphicsHintsGetForward( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetForward( SDLGraphicsHints t)
 {
    return( (t >> 29) & 0x1);
 }
 
-static int SDLGraphicsHintsGetAPI( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetAPI( SDLGraphicsHints t)
 {
    return( (t >> 26) & 0x7);
 }
 
-static int SDLGraphicsHintsGetAPILibrary( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetAPILibrary( SDLGraphicsHints t)
 {
    return( (t >> 24) & 0x3);
 }
 
-static int SDLGraphicsHintsGetMajor( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetMajor( SDLGraphicsHints t)
 {
    return( (t >> 16) & 0xFF);
 }
 
-static int SDLGraphicsHintsGetMinor( enum SDLGraphicsHints t)
+static int SDLGraphicsHintsGetMinor( SDLGraphicsHints t)
 {
    return( t & 0xFFFF);
 }
 
 
-static int SDLGraphicsHintsBySettingProfile( enum SDLGraphicsHints t, int profile)
+static int SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
 {
    return( SDLGraphicsHintsMake( profile,
                                   SDLGraphicsHintsGetForward( t),
@@ -95,7 +95,7 @@ static int SDLGraphicsHintsBySettingProfile( enum SDLGraphicsHints t, int profil
 }
 
 
-static int   SDLGraphicsHintsBySettingForward( enum SDLGraphicsHints t, int forward)
+static int   SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   forward,
@@ -105,7 +105,7 @@ static int   SDLGraphicsHintsBySettingForward( enum SDLGraphicsHints t, int forw
                                   SDLGraphicsHintsGetMinor( t)));
 }
 
-static int   SDLGraphicsHintsBySettingAPI( enum SDLGraphicsHints t, int api)
+static int   SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   SDLGraphicsHintsGetForward( t),
@@ -115,7 +115,7 @@ static int   SDLGraphicsHintsBySettingAPI( enum SDLGraphicsHints t, int api)
                                   SDLGraphicsHintsGetMinor( t)));
 }
 
-static int   SDLGraphicsHintsBySettingAPILibrary( enum SDLGraphicsHints t, int library)
+static int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int library)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   SDLGraphicsHintsGetForward( t),
@@ -134,7 +134,7 @@ static int   SDLGraphicsHintsBySettingAPILibrary( enum SDLGraphicsHints t, int l
 //
 typedef void   (*SDLOSWindowEventCallback_t)( SDLOSWindow *window, UIWindowEvent *event);
 typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEvent *retainedEvent);
-typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
+typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 
 //
 // The SDLOSWindow has the SDL window handle and implicitly the
@@ -174,7 +174,7 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 // event is autoreleased
 @property( assign) id <UIEventReceiver>        windowEventsReceiver;
 
-// window events are called via -handleRetainedEvent:
+// window events are called via -receiveRetainedEvent:
 // event must be released by receiver!
 @property( assign) id <UIEventReceiver>        eventsReceiver;
 
@@ -187,7 +187,7 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 // default: SDLOSWindowRetainedEventDefaultCallback
 @property( assign) SDLOSWindowRetainedEventCallback_t   otherRetainedEventsCallback;
 
-@property( assign, readonly) enum UIGraphicsBackend     backend;
+@property( assign, readonly) UIGraphicsBackend          backend;
 
 //
 // very basic rendering and event support. Does not use CGContext!
@@ -203,11 +203,13 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 @property( assign, readonly) BOOL                       haveGraphicsContext;
 @property( assign) id <UIWindow>                        parentWindow;
 
+@property( assign) BOOL                                uninitializedFramebuffer;
+
 
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
                        styleMask:(NSUInteger) styleMask
-                   graphicsHints:(enum SDLGraphicsHints) graphicsHints;
+                   graphicsHints:(SDLGraphicsHints) graphicsHints;
 
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
@@ -217,13 +219,13 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
                        styleMask:(NSUInteger) styleMask
-                   graphicsHints:(enum SDLGraphicsHints) graphicsHints
+                   graphicsHints:(SDLGraphicsHints) graphicsHints
                    sharingWindow:(id <UIOSWindow>) sharingWindow;
 
 - (instancetype) initWithFrame:(CGRect) frame
                titleUTF8String:(char *) title
                      styleMask:(NSUInteger) styleMask
-                 graphicsHints:(enum SDLGraphicsHints) graphicsHints;
+                 graphicsHints:(SDLGraphicsHints) graphicsHints;
 
 - (instancetype) initWithFrame:(CGRect) frame
                titleUTF8String:(char *) title
@@ -233,7 +235,7 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 - (instancetype) initWithFrame:(CGRect) frame
                titleUTF8String:(char *) title
                      styleMask:(NSUInteger) styleMask
-                 graphicsHints:(enum SDLGraphicsHints) graphicsHints
+                 graphicsHints:(SDLGraphicsHints) graphicsHints
                  sharingWindow:(id <UIOSWindow>) sharingWindow;
 
 //
@@ -261,7 +263,7 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 // The shareID never changes for a Window
 // This method can be called from any thread
 //
-- (NSInteger) shareId;
+- (NSInteger) shareID;
 
 // This method can be called from any thread
 - (BOOL) shouldClose;
@@ -285,7 +287,7 @@ typedef void   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 - (void) os_setWindowSize:(CGSize) size;
 - (void) os_setSwapInterval:(NSUInteger) value;
 
-- (struct CGBitmapSize) os_framebufferSize;
+- (struct MulleIntegerSize) os_framebufferSize;
 
 - (CGVector) os_UIScale;
 
