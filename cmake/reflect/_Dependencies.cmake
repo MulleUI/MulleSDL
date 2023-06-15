@@ -12,92 +12,26 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 #
-# Generated from sourcetree: 2E724EDC-C31A-49F3-9066-B38C51AF5EA2;MulleObjCLockFoundation;no-singlephase;
-# Disable with : `mulle-sourcetree mark MulleObjCLockFoundation no-link`
-# Disable for this platform: `mulle-sourcetree mark MulleObjCLockFoundation no-cmake-platform-${MULLE_UNAME}`
-#
-if( NOT MULLE_OBJC_LOCK_FOUNDATION_LIBRARY)
-   find_library( MULLE_OBJC_LOCK_FOUNDATION_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjCLockFoundation${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjCLockFoundation${CMAKE_STATIC_LIBRARY_SUFFIX} MulleObjCLockFoundation NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
-   message( STATUS "MULLE_OBJC_LOCK_FOUNDATION_LIBRARY is ${MULLE_OBJC_LOCK_FOUNDATION_LIBRARY}")
-   #
-   # The order looks ascending, but due to the way this file is read
-   # it ends up being descending, which is what we need.
-   #
-   if( MULLE_OBJC_LOCK_FOUNDATION_LIBRARY)
-      #
-      # Add MULLE_OBJC_LOCK_FOUNDATION_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
-      # Disable with: `mulle-sourcetree mark MulleObjCLockFoundation no-cmake-add`
-      #
-      set( ALL_LOAD_DEPENDENCY_LIBRARIES
-         ${ALL_LOAD_DEPENDENCY_LIBRARIES}
-         ${MULLE_OBJC_LOCK_FOUNDATION_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
-      #
-      # Inherit information from dependency.
-      # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-      # Disable with: `mulle-sourcetree mark MulleObjCLockFoundation no-cmake-inherit`
-      #
-      # temporarily expand CMAKE_MODULE_PATH
-      get_filename_component( _TMP_MULLE_OBJC_LOCK_FOUNDATION_ROOT "${MULLE_OBJC_LOCK_FOUNDATION_LIBRARY}" DIRECTORY)
-      get_filename_component( _TMP_MULLE_OBJC_LOCK_FOUNDATION_ROOT "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_ROOT}" DIRECTORY)
-      #
-      #
-      # Search for "DependenciesAndLibraries.cmake" to include.
-      # Disable with: `mulle-sourcetree mark MulleObjCLockFoundation no-cmake-dependency`
-      #
-      foreach( _TMP_MULLE_OBJC_LOCK_FOUNDATION_NAME "MulleObjCLockFoundation")
-         set( _TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_ROOT}/include/${_TMP_MULLE_OBJC_LOCK_FOUNDATION_NAME}/cmake")
-         # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR}/DependenciesAndLibraries.cmake")
-            unset( MULLE_OBJC_LOCK_FOUNDATION_DEFINITIONS)
-            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR}")
-            #
-            include( "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR}/DependenciesAndLibraries.cmake")
-            #
-            #
-            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR}")
-            set( INHERITED_DEFINITIONS
-               ${INHERITED_DEFINITIONS}
-               ${MULLE_OBJC_LOCK_FOUNDATION_DEFINITIONS}
-               CACHE INTERNAL "need to cache this"
-            )
-            break()
-         else()
-            message( STATUS "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_DIR}/DependenciesAndLibraries.cmake not found")
-         endif()
-      endforeach()
-      #
-      # Search for "MulleObjCLoader+<name>.h" in include directory.
-      # Disable with: `mulle-sourcetree mark MulleObjCLockFoundation no-cmake-loader`
-      #
-      if( NOT NO_INHERIT_OBJC_LOADERS)
-         foreach( _TMP_MULLE_OBJC_LOCK_FOUNDATION_NAME "MulleObjCLockFoundation")
-            set( _TMP_MULLE_OBJC_LOCK_FOUNDATION_FILE "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_ROOT}/include/${_TMP_MULLE_OBJC_LOCK_FOUNDATION_NAME}/MulleObjCLoader+${_TMP_MULLE_OBJC_LOCK_FOUNDATION_NAME}.h")
-            if( EXISTS "${_TMP_MULLE_OBJC_LOCK_FOUNDATION_FILE}")
-               set( INHERITED_OBJC_LOADERS
-                  ${INHERITED_OBJC_LOADERS}
-                  ${_TMP_MULLE_OBJC_LOCK_FOUNDATION_FILE}
-                  CACHE INTERNAL "need to cache this"
-               )
-               break()
-            endif()
-         endforeach()
-      endif()
-   else()
-      # Disable with: `mulle-sourcetree mark MulleObjCLockFoundation no-require-link`
-      message( FATAL_ERROR "MULLE_OBJC_LOCK_FOUNDATION_LIBRARY was not found")
-   endif()
-endif()
-
-
-#
 # Generated from sourcetree: FF0E6A2E-B5FB-4971-A1F2-8CFF12BE35D7;MulleUIApplication;no-singlephase;
 # Disable with : `mulle-sourcetree mark MulleUIApplication no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleUIApplication no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark MulleUIApplication no-cmake-sdk-<name>`
 #
 if( NOT MULLE_UI_APPLICATION_LIBRARY)
-   find_library( MULLE_UI_APPLICATION_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX} MulleUIApplication NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
+   if( DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      find_library( MULLE_UI_APPLICATION_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX}
+         MulleUIApplication
+         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
+      )
+   else()
+      find_library( MULLE_UI_APPLICATION_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX}
+         MulleUIApplication
+      )
+   endif()
    message( STATUS "MULLE_UI_APPLICATION_LIBRARY is ${MULLE_UI_APPLICATION_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
@@ -108,11 +42,7 @@ if( NOT MULLE_UI_APPLICATION_LIBRARY)
       # Add MULLE_UI_APPLICATION_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark MulleUIApplication no-cmake-add`
       #
-      set( ALL_LOAD_DEPENDENCY_LIBRARIES
-         ${ALL_LOAD_DEPENDENCY_LIBRARIES}
-         ${MULLE_UI_APPLICATION_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
+      list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES ${MULLE_UI_APPLICATION_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -123,28 +53,25 @@ if( NOT MULLE_UI_APPLICATION_LIBRARY)
       get_filename_component( _TMP_MULLE_UI_APPLICATION_ROOT "${_TMP_MULLE_UI_APPLICATION_ROOT}" DIRECTORY)
       #
       #
-      # Search for "DependenciesAndLibraries.cmake" to include.
+      # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
       # Disable with: `mulle-sourcetree mark MulleUIApplication no-cmake-dependency`
       #
       foreach( _TMP_MULLE_UI_APPLICATION_NAME "MulleUIApplication")
          set( _TMP_MULLE_UI_APPLICATION_DIR "${_TMP_MULLE_UI_APPLICATION_ROOT}/include/${_TMP_MULLE_UI_APPLICATION_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_MULLE_UI_APPLICATION_DIR}/DependenciesAndLibraries.cmake")
-            unset( MULLE_UI_APPLICATION_DEFINITIONS)
+         if( IS_DIRECTORY "${_TMP_MULLE_UI_APPLICATION_DIR}")
             list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_UI_APPLICATION_DIR}")
             #
-            include( "${_TMP_MULLE_UI_APPLICATION_DIR}/DependenciesAndLibraries.cmake")
-            #
+            include( "${_TMP_MULLE_UI_APPLICATION_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
             list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_UI_APPLICATION_DIR}")
-            set( INHERITED_DEFINITIONS
-               ${INHERITED_DEFINITIONS}
-               ${MULLE_UI_APPLICATION_DEFINITIONS}
-               CACHE INTERNAL "need to cache this"
-            )
+            #
+            unset( MULLE_UI_APPLICATION_DEFINITIONS)
+            include( "${_TMP_MULLE_UI_APPLICATION_DIR}/Definitions.cmake" OPTIONAL)
+            list( APPEND INHERITED_DEFINITIONS ${MULLE_UI_APPLICATION_DEFINITIONS})
             break()
          else()
-            message( STATUS "${_TMP_MULLE_UI_APPLICATION_DIR}/DependenciesAndLibraries.cmake not found")
+            message( STATUS "${_TMP_MULLE_UI_APPLICATION_DIR} not found")
          endif()
       endforeach()
       #
@@ -155,11 +82,7 @@ if( NOT MULLE_UI_APPLICATION_LIBRARY)
          foreach( _TMP_MULLE_UI_APPLICATION_NAME "MulleUIApplication")
             set( _TMP_MULLE_UI_APPLICATION_FILE "${_TMP_MULLE_UI_APPLICATION_ROOT}/include/${_TMP_MULLE_UI_APPLICATION_NAME}/MulleObjCLoader+${_TMP_MULLE_UI_APPLICATION_NAME}.h")
             if( EXISTS "${_TMP_MULLE_UI_APPLICATION_FILE}")
-               set( INHERITED_OBJC_LOADERS
-                  ${INHERITED_OBJC_LOADERS}
-                  ${_TMP_MULLE_UI_APPLICATION_FILE}
-                  CACHE INTERNAL "need to cache this"
-               )
+               list( APPEND INHERITED_OBJC_LOADERS ${_TMP_MULLE_UI_APPLICATION_FILE})
                break()
             endif()
          endforeach()
@@ -175,56 +98,69 @@ endif()
 # Generated from sourcetree: C7B68498-4B21-46B0-B574-DFC3C5FAE353;SDL2;no-singlephase;SDL2,SDL2d
 # Disable with : `mulle-sourcetree mark SDL2 no-link`
 # Disable for this platform: `mulle-sourcetree mark SDL2 no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark SDL2 no-cmake-sdk-<name>`
 #
-if( NOT SDL2_LIBRARY)
-   find_library( SDL2_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX} SDL2 ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_STATIC_LIBRARY_SUFFIX} SDL2d NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
-   message( STATUS "SDL2_LIBRARY is ${SDL2_LIBRARY}")
+if( NOT SD_L2_LIBRARY)
+   if( DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      find_library( SD_L2_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX}
+         SDL2
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_STATIC_LIBRARY_SUFFIX}
+         SDL2d
+         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
+      )
+   else()
+      find_library( SD_L2_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX}
+         SDL2
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_STATIC_LIBRARY_SUFFIX}
+         SDL2d
+      )
+   endif()
+   message( STATUS "SD_L2_LIBRARY is ${SD_L2_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
    # it ends up being descending, which is what we need.
    #
-   if( SDL2_LIBRARY)
+   if( SD_L2_LIBRARY)
       #
-      # Add SDL2_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
+      # Add SD_L2_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark SDL2 no-cmake-add`
       #
-      set( ALL_LOAD_DEPENDENCY_LIBRARIES
-         ${ALL_LOAD_DEPENDENCY_LIBRARIES}
-         ${SDL2_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
+      list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES ${SD_L2_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
       # Disable with: `mulle-sourcetree mark SDL2 no-cmake-inherit`
       #
       # temporarily expand CMAKE_MODULE_PATH
-      get_filename_component( _TMP_SDL2_ROOT "${SDL2_LIBRARY}" DIRECTORY)
-      get_filename_component( _TMP_SDL2_ROOT "${_TMP_SDL2_ROOT}" DIRECTORY)
+      get_filename_component( _TMP_SD_L2_ROOT "${SD_L2_LIBRARY}" DIRECTORY)
+      get_filename_component( _TMP_SD_L2_ROOT "${_TMP_SD_L2_ROOT}" DIRECTORY)
       #
       #
-      # Search for "DependenciesAndLibraries.cmake" to include.
+      # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
       # Disable with: `mulle-sourcetree mark SDL2 no-cmake-dependency`
       #
-      foreach( _TMP_SDL2_NAME "SDL2" "SDL2d")
-         set( _TMP_SDL2_DIR "${_TMP_SDL2_ROOT}/include/${_TMP_SDL2_NAME}/cmake")
+      foreach( _TMP_SD_L2_NAME "SDL2" "SDL2d")
+         set( _TMP_SD_L2_DIR "${_TMP_SD_L2_ROOT}/include/${_TMP_SD_L2_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_SDL2_DIR}/DependenciesAndLibraries.cmake")
-            unset( SDL2_DEFINITIONS)
-            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_SDL2_DIR}")
+         if( IS_DIRECTORY "${_TMP_SD_L2_DIR}")
+            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_SD_L2_DIR}")
             #
-            include( "${_TMP_SDL2_DIR}/DependenciesAndLibraries.cmake")
+            include( "${_TMP_SD_L2_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
+            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_SD_L2_DIR}")
             #
-            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_SDL2_DIR}")
-            set( INHERITED_DEFINITIONS
-               ${INHERITED_DEFINITIONS}
-               ${SDL2_DEFINITIONS}
-               CACHE INTERNAL "need to cache this"
-            )
+            unset( SD_L2_DEFINITIONS)
+            include( "${_TMP_SD_L2_DIR}/Definitions.cmake" OPTIONAL)
+            list( APPEND INHERITED_DEFINITIONS ${SD_L2_DEFINITIONS})
             break()
          else()
-            message( STATUS "${_TMP_SDL2_DIR}/DependenciesAndLibraries.cmake not found")
+            message( STATUS "${_TMP_SD_L2_DIR} not found")
          endif()
       endforeach()
       #
@@ -232,20 +168,16 @@ if( NOT SDL2_LIBRARY)
       # Disable with: `mulle-sourcetree mark SDL2 no-cmake-loader`
       #
       if( NOT NO_INHERIT_OBJC_LOADERS)
-         foreach( _TMP_SDL2_NAME "SDL2" "SDL2d")
-            set( _TMP_SDL2_FILE "${_TMP_SDL2_ROOT}/include/${_TMP_SDL2_NAME}/MulleObjCLoader+${_TMP_SDL2_NAME}.h")
-            if( EXISTS "${_TMP_SDL2_FILE}")
-               set( INHERITED_OBJC_LOADERS
-                  ${INHERITED_OBJC_LOADERS}
-                  ${_TMP_SDL2_FILE}
-                  CACHE INTERNAL "need to cache this"
-               )
+         foreach( _TMP_SD_L2_NAME "SDL2" "SDL2d")
+            set( _TMP_SD_L2_FILE "${_TMP_SD_L2_ROOT}/include/${_TMP_SD_L2_NAME}/MulleObjCLoader+${_TMP_SD_L2_NAME}.h")
+            if( EXISTS "${_TMP_SD_L2_FILE}")
+               list( APPEND INHERITED_OBJC_LOADERS ${_TMP_SD_L2_FILE})
                break()
             endif()
          endforeach()
       endif()
    else()
       # Disable with: `mulle-sourcetree mark SDL2 no-require-link`
-      message( FATAL_ERROR "SDL2_LIBRARY was not found")
+      message( FATAL_ERROR "SD_L2_LIBRARY was not found")
    endif()
 endif()

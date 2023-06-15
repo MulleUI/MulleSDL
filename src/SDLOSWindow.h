@@ -53,38 +53,38 @@ typedef NS_ENUM( NSUInteger, SDLGraphicsHints)
 };
 
 
-static int SDLGraphicsHintsGetProfile( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetProfile( SDLGraphicsHints t)
 {
    return( (t >> 30) & 0x3);
 }
 
-static int SDLGraphicsHintsGetForward( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetForward( SDLGraphicsHints t)
 {
    return( (t >> 29) & 0x1);
 }
 
-static int SDLGraphicsHintsGetAPI( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetAPI( SDLGraphicsHints t)
 {
    return( (t >> 26) & 0x7);
 }
 
-static int SDLGraphicsHintsGetAPILibrary( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetAPILibrary( SDLGraphicsHints t)
 {
    return( (t >> 24) & 0x3);
 }
 
-static int SDLGraphicsHintsGetMajor( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetMajor( SDLGraphicsHints t)
 {
    return( (t >> 16) & 0xFF);
 }
 
-static int SDLGraphicsHintsGetMinor( SDLGraphicsHints t)
+static inline int SDLGraphicsHintsGetMinor( SDLGraphicsHints t)
 {
    return( t & 0xFFFF);
 }
 
 
-static int SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
+static inline int SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
 {
    return( SDLGraphicsHintsMake( profile,
                                   SDLGraphicsHintsGetForward( t),
@@ -95,7 +95,7 @@ static int SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
 }
 
 
-static int   SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
+static inline int   SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   forward,
@@ -105,7 +105,7 @@ static int   SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
                                   SDLGraphicsHintsGetMinor( t)));
 }
 
-static int   SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
+static inline int   SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   SDLGraphicsHintsGetForward( t),
@@ -115,7 +115,7 @@ static int   SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
                                   SDLGraphicsHintsGetMinor( t)));
 }
 
-static int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int library)
+static inline int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int library)
 {
    return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
                                   SDLGraphicsHintsGetForward( t),
@@ -201,9 +201,14 @@ typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 @property( assign, readonly) NSUInteger                 styleMask;
 @property( assign) mulle_relativetime_t                 frameRate;
 @property( assign, readonly) BOOL                       haveGraphicsContext;
+
+// renderGraphicsContext is always nil right now. A SDL graphics context
+// subclass is feasible though
+@property( assign, readonly) id <UIGraphicsContext>     renderGraphicsContext;
+
 @property( assign) id <UIWindow>                        parentWindow;
 
-@property( assign) BOOL                                uninitializedFramebuffer;
+@property( assign) BOOL                                 uninitializedFramebuffer;
 
 
 + (instancetype) windowWithFrame:(CGRect) frame

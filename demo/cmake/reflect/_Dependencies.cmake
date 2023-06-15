@@ -15,6 +15,7 @@ endif()
 # Generated from sourcetree: 418314DC-B168-4745-9384-FEBB8EB0D4AA;MulleSDL;no-singlephase;
 # Disable with : `mulle-sourcetree mark MulleSDL no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleSDL no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark MulleSDL no-cmake-sdk-<name>`
 #
 if( NOT MULLE_SDL_LIBRARY)
    find_library( MULLE_SDL_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleSDL${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}MulleSDL${CMAKE_STATIC_LIBRARY_SUFFIX} MulleSDL NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -28,11 +29,7 @@ if( NOT MULLE_SDL_LIBRARY)
       # Add MULLE_SDL_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark MulleSDL no-cmake-add`
       #
-      set( ALL_LOAD_DEPENDENCY_LIBRARIES
-         ${ALL_LOAD_DEPENDENCY_LIBRARIES}
-         ${MULLE_SDL_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
+      list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES ${MULLE_SDL_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -43,28 +40,25 @@ if( NOT MULLE_SDL_LIBRARY)
       get_filename_component( _TMP_MULLE_SDL_ROOT "${_TMP_MULLE_SDL_ROOT}" DIRECTORY)
       #
       #
-      # Search for "DependenciesAndLibraries.cmake" to include.
+      # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
       # Disable with: `mulle-sourcetree mark MulleSDL no-cmake-dependency`
       #
       foreach( _TMP_MULLE_SDL_NAME "MulleSDL")
          set( _TMP_MULLE_SDL_DIR "${_TMP_MULLE_SDL_ROOT}/include/${_TMP_MULLE_SDL_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_MULLE_SDL_DIR}/DependenciesAndLibraries.cmake")
-            unset( MULLE_SDL_DEFINITIONS)
+         if( IS_DIRECTORY "${_TMP_MULLE_SDL_DIR}")
             list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_SDL_DIR}")
             #
-            include( "${_TMP_MULLE_SDL_DIR}/DependenciesAndLibraries.cmake")
-            #
+            include( "${_TMP_MULLE_SDL_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
             list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_SDL_DIR}")
-            set( INHERITED_DEFINITIONS
-               ${INHERITED_DEFINITIONS}
-               ${MULLE_SDL_DEFINITIONS}
-               CACHE INTERNAL "need to cache this"
-            )
+            #
+            unset( MULLE_SDL_DEFINITIONS)
+            include( "${_TMP_MULLE_SDL_DIR}/Definitions.cmake" OPTIONAL)
+            list( APPEND INHERITED_DEFINITIONS ${MULLE_SDL_DEFINITIONS})
             break()
          else()
-            message( STATUS "${_TMP_MULLE_SDL_DIR}/DependenciesAndLibraries.cmake not found")
+            message( STATUS "${_TMP_MULLE_SDL_DIR} not found")
          endif()
       endforeach()
       #
@@ -75,11 +69,7 @@ if( NOT MULLE_SDL_LIBRARY)
          foreach( _TMP_MULLE_SDL_NAME "MulleSDL")
             set( _TMP_MULLE_SDL_FILE "${_TMP_MULLE_SDL_ROOT}/include/${_TMP_MULLE_SDL_NAME}/MulleObjCLoader+${_TMP_MULLE_SDL_NAME}.h")
             if( EXISTS "${_TMP_MULLE_SDL_FILE}")
-               set( INHERITED_OBJC_LOADERS
-                  ${INHERITED_OBJC_LOADERS}
-                  ${_TMP_MULLE_SDL_FILE}
-                  CACHE INTERNAL "need to cache this"
-               )
+               list( APPEND INHERITED_OBJC_LOADERS ${_TMP_MULLE_SDL_FILE})
                break()
             endif()
          endforeach()
@@ -95,6 +85,7 @@ endif()
 # Generated from sourcetree: 4433B02B-9DD5-4A36-A862-ABE747D3BC5C;MulleObjC-startup;no-cmake-dependency,no-cmake-loader,no-cmake-searchpath,no-dynamic-link,no-header,no-intermediate-link;
 # Disable with : `mulle-sourcetree mark MulleObjC-startup no-link`
 # Disable for this platform: `mulle-sourcetree mark MulleObjC-startup no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark MulleObjC-startup no-cmake-sdk-<name>`
 #
 if( NOT MULLE_OBJC_STARTUP_LIBRARY)
    find_library( MULLE_OBJC_STARTUP_LIBRARY NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjC-startup${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX} ${CMAKE_STATIC_LIBRARY_PREFIX}MulleObjC-startup${CMAKE_STATIC_LIBRARY_SUFFIX} NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
@@ -108,11 +99,7 @@ if( NOT MULLE_OBJC_STARTUP_LIBRARY)
       # Add MULLE_OBJC_STARTUP_LIBRARY to STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark MulleObjC-startup no-cmake-add`
       #
-      set( STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES
-         ${STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES}
-         ${MULLE_OBJC_STARTUP_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
+      list( APPEND STARTUP_ALL_LOAD_DEPENDENCY_LIBRARIES ${MULLE_OBJC_STARTUP_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader

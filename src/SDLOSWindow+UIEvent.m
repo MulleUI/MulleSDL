@@ -50,8 +50,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 
 - (void) _updateWindowRefreshRate
 {
-   id <UIScreen>           screen;
-   UIApplication           *app;
+   id <UIScreen>   screen;
 
 // for tests we don't want to force +sharedInstance
 #ifdef DEBUG
@@ -511,7 +510,6 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
 - (void) _mouseMotionCallback:(SDL_MouseMotionEvent *) sdlEvent
 {
    UIEvent               *event;
-   CGRect                frame;
    struct UIInputState   inputState;
 
 #if defined( CALLBACK_DEBUG) && defined( MOUSE_MOTION_CALLBACK_DEBUG)
@@ -597,12 +595,10 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 }
 
 
-
 - (void) _keyCallback:(SDL_KeyboardEvent *) sdlEvent
 {
    UIEvent               *event;
    int                   x, y;
-   NSUInteger            modifiers;
    NSUInteger            key;
    NSUInteger            scanCode;
    NSUInteger            action;

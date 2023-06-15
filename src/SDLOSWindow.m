@@ -152,12 +152,8 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
                  sharingWindow:(id <UIOSWindow>) sharingWindow
 {
    int          profile;
-   int          forward;
    int          major;
    int          minor;
-   int          api;
-   int          lib;
-   int          first_lib;
    int          x;
    int          y;
    int          contextFlags;
@@ -362,7 +358,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    _backend                     = getWindowBackend( self);
    _frameCallback               = defaultFrameCallback;
    _haveGraphicsContext         = _context ? YES : NO;
-   _inputState.locationInWindow = CGPointMake( -1.0, -1.0);
+   // _inputState.locationInWindow = CGPointMake( -1.0, -1.0);
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
    _styleMask                   = styleMask;
@@ -943,7 +939,7 @@ static struct
 
 - (CGVector) os_UIScale
 {
-   float xscale, yscale;
+//   float xscale, yscale;
 
 //   glfwGetWindowContentScale( _window, &xscale, &yscale);
 //   return( CGVectorMake( xscale, yscale));
@@ -1001,6 +997,7 @@ static struct
    mulle_relativetime_t   diff;
    mulle_relativetime_t   left;
    mulle_relativetime_t   frameRate;
+   int                    didAnimate;
 
    assert( [NSThread mulleIsMainThread]);
 
@@ -1030,7 +1027,7 @@ static struct
 
    [self os_activateGraphicsContext];
    {
-     disAnimate = (*self->_frameCallback)( self);
+     didAnimate = (*self->_frameCallback)( self);
      [self os_swapBuffers];
    }
    [self os_deactivateGraphicsContext];

@@ -15,10 +15,13 @@ endif()
 # Generated from sourcetree: 386CADBC-EE5B-469D-972A-5C57F2A5F29C;GL;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark GL `
 # Disable for this platform: `mulle-sourcetree mark GL no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark GL no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT GL_LIBRARY)
-      find_library( GL_LIBRARY NAMES GL)
+      find_library( GL_LIBRARY NAMES
+         GL
+      )
       message( STATUS "GL_LIBRARY is ${GL_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -29,11 +32,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add GL_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark GL no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${GL_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${GL_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -44,14 +43,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_GL_ROOT "${_TMP_GL_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark GL no-cmake-dependency`
          #
          foreach( _TMP_GL_NAME "GL")
             set( _TMP_GL_DIR "${_TMP_GL_ROOT}/include/${_TMP_GL_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_GL_DIR}/DependenciesAndLibraries.cmake")
-               unset( GL_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_GL_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_GL_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -60,20 +58,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_GL_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_GL_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_GL_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${GL_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( GL_DEFINITIONS)
+               include( "${_TMP_GL_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${GL_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_GL_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_GL_DIR} not found")
             endif()
          endforeach()
       else()
@@ -81,17 +77,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "GL_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 04793114-1EF8-4F43-A0CA-F22286C4CDAC;GLU;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark GLU `
 # Disable for this platform: `mulle-sourcetree mark GLU no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark GLU no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT GLU_LIBRARY)
-      find_library( GLU_LIBRARY NAMES GLU)
+      find_library( GLU_LIBRARY NAMES
+         GLU
+      )
       message( STATUS "GLU_LIBRARY is ${GLU_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -102,11 +101,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add GLU_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark GLU no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${GLU_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${GLU_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -117,14 +112,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_GLU_ROOT "${_TMP_GLU_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark GLU no-cmake-dependency`
          #
          foreach( _TMP_GLU_NAME "GLU")
             set( _TMP_GLU_DIR "${_TMP_GLU_ROOT}/include/${_TMP_GLU_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_GLU_DIR}/DependenciesAndLibraries.cmake")
-               unset( GLU_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_GLU_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_GLU_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -133,20 +127,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_GLU_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_GLU_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_GLU_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${GLU_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( GLU_DEFINITIONS)
+               include( "${_TMP_GLU_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${GLU_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_GLU_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_GLU_DIR} not found")
             endif()
          endforeach()
       else()
@@ -154,17 +146,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "GLU_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: ADBF1328-ECAE-4B6B-884A-43DE1C5F3A6C;X11;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark X11 `
 # Disable for this platform: `mulle-sourcetree mark X11 no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark X11 no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT X11_LIBRARY)
-      find_library( X11_LIBRARY NAMES X11)
+      find_library( X11_LIBRARY NAMES
+         X11
+      )
       message( STATUS "X11_LIBRARY is ${X11_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -175,11 +170,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add X11_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark X11 no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${X11_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${X11_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -190,14 +181,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_X11_ROOT "${_TMP_X11_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark X11 no-cmake-dependency`
          #
          foreach( _TMP_X11_NAME "X11")
             set( _TMP_X11_DIR "${_TMP_X11_ROOT}/include/${_TMP_X11_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_X11_DIR}/DependenciesAndLibraries.cmake")
-               unset( X11_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_X11_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_X11_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -206,20 +196,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_X11_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_X11_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_X11_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${X11_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( X11_DEFINITIONS)
+               include( "${_TMP_X11_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${X11_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_X11_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_X11_DIR} not found")
             endif()
          endforeach()
       else()
@@ -227,17 +215,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "X11_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: EB2CC261-47F9-4E78-B0BD-EA7EA83A1C0E;Xrandr;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark Xrandr `
 # Disable for this platform: `mulle-sourcetree mark Xrandr no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xrandr no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT XRANDR_LIBRARY)
-      find_library( XRANDR_LIBRARY NAMES Xrandr)
+      find_library( XRANDR_LIBRARY NAMES
+         Xrandr
+      )
       message( STATUS "XRANDR_LIBRARY is ${XRANDR_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -248,11 +239,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add XRANDR_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark Xrandr no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${XRANDR_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XRANDR_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -263,14 +250,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_XRANDR_ROOT "${_TMP_XRANDR_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark Xrandr no-cmake-dependency`
          #
          foreach( _TMP_XRANDR_NAME "Xrandr")
             set( _TMP_XRANDR_DIR "${_TMP_XRANDR_ROOT}/include/${_TMP_XRANDR_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_XRANDR_DIR}/DependenciesAndLibraries.cmake")
-               unset( XRANDR_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_XRANDR_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XRANDR_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -279,20 +265,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_XRANDR_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_XRANDR_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XRANDR_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${XRANDR_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( XRANDR_DEFINITIONS)
+               include( "${_TMP_XRANDR_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XRANDR_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_XRANDR_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_XRANDR_DIR} not found")
             endif()
          endforeach()
       else()
@@ -300,17 +284,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "XRANDR_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 55DBD1D6-6450-4F6B-9A94-417CF3D974C1;Xxf86vm;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark Xxf86vm `
 # Disable for this platform: `mulle-sourcetree mark Xxf86vm no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xxf86vm no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT XXF86VM_LIBRARY)
-      find_library( XXF86VM_LIBRARY NAMES Xxf86vm)
+      find_library( XXF86VM_LIBRARY NAMES
+         Xxf86vm
+      )
       message( STATUS "XXF86VM_LIBRARY is ${XXF86VM_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -321,11 +308,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add XXF86VM_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark Xxf86vm no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${XXF86VM_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XXF86VM_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -336,14 +319,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_XXF86VM_ROOT "${_TMP_XXF86VM_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark Xxf86vm no-cmake-dependency`
          #
          foreach( _TMP_XXF86VM_NAME "Xxf86vm")
             set( _TMP_XXF86VM_DIR "${_TMP_XXF86VM_ROOT}/include/${_TMP_XXF86VM_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_XXF86VM_DIR}/DependenciesAndLibraries.cmake")
-               unset( XXF86VM_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_XXF86VM_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XXF86VM_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -352,20 +334,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_XXF86VM_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_XXF86VM_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XXF86VM_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${XXF86VM_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( XXF86VM_DEFINITIONS)
+               include( "${_TMP_XXF86VM_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XXF86VM_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_XXF86VM_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_XXF86VM_DIR} not found")
             endif()
          endforeach()
       else()
@@ -373,17 +353,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "XXF86VM_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 5FD2458C-28F1-4A20-A5C4-444244343C17;Xinerama;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark Xinerama `
 # Disable for this platform: `mulle-sourcetree mark Xinerama no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xinerama no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT XINERAMA_LIBRARY)
-      find_library( XINERAMA_LIBRARY NAMES Xinerama)
+      find_library( XINERAMA_LIBRARY NAMES
+         Xinerama
+      )
       message( STATUS "XINERAMA_LIBRARY is ${XINERAMA_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -394,11 +377,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add XINERAMA_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark Xinerama no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${XINERAMA_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XINERAMA_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -409,14 +388,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_XINERAMA_ROOT "${_TMP_XINERAMA_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark Xinerama no-cmake-dependency`
          #
          foreach( _TMP_XINERAMA_NAME "Xinerama")
             set( _TMP_XINERAMA_DIR "${_TMP_XINERAMA_ROOT}/include/${_TMP_XINERAMA_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_XINERAMA_DIR}/DependenciesAndLibraries.cmake")
-               unset( XINERAMA_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_XINERAMA_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XINERAMA_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -425,20 +403,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_XINERAMA_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_XINERAMA_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XINERAMA_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${XINERAMA_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( XINERAMA_DEFINITIONS)
+               include( "${_TMP_XINERAMA_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XINERAMA_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_XINERAMA_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_XINERAMA_DIR} not found")
             endif()
          endforeach()
       else()
@@ -446,17 +422,20 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "XINERAMA_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 0A33D278-1DC1-4A86-981C-FCCD25B76AC6;Xcursor;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
 # Disable with : `mulle-sourcetree mark Xcursor `
 # Disable for this platform: `mulle-sourcetree mark Xcursor no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xcursor no-cmake-sdk-<name>`
 #
 if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT XCURSOR_LIBRARY)
-      find_library( XCURSOR_LIBRARY NAMES Xcursor)
+      find_library( XCURSOR_LIBRARY NAMES
+         Xcursor
+      )
       message( STATUS "XCURSOR_LIBRARY is ${XCURSOR_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -467,11 +446,7 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add XCURSOR_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark Xcursor no-cmake-add`
          #
-         set( OS_SPECIFIC_LIBRARIES
-            ${OS_SPECIFIC_LIBRARIES}
-            ${XCURSOR_LIBRARY}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XCURSOR_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -482,14 +457,13 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          get_filename_component( _TMP_XCURSOR_ROOT "${_TMP_XCURSOR_ROOT}" DIRECTORY)
          #
          #
-         # Search for "DependenciesAndLibraries.cmake" to include.
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
          # Disable with: `mulle-sourcetree mark Xcursor no-cmake-dependency`
          #
          foreach( _TMP_XCURSOR_NAME "Xcursor")
             set( _TMP_XCURSOR_DIR "${_TMP_XCURSOR_ROOT}/include/${_TMP_XCURSOR_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( EXISTS "${_TMP_XCURSOR_DIR}/DependenciesAndLibraries.cmake")
-               unset( XCURSOR_DEFINITIONS)
+            if( IS_DIRECTORY "${_TMP_XCURSOR_DIR}")
                list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XCURSOR_DIR}")
                # we only want top level INHERIT_OBJC_LOADERS, so disable them
                if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -498,20 +472,18 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
                list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
                set( NO_INHERIT_OBJC_LOADERS ON)
                #
-               include( "${_TMP_XCURSOR_DIR}/DependenciesAndLibraries.cmake")
+               include( "${_TMP_XCURSOR_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
                list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
                list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-               #
                list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XCURSOR_DIR}")
-               set( INHERITED_DEFINITIONS
-                  ${INHERITED_DEFINITIONS}
-                  ${XCURSOR_DEFINITIONS}
-                  CACHE INTERNAL "need to cache this"
-               )
+               #
+               unset( XCURSOR_DEFINITIONS)
+               include( "${_TMP_XCURSOR_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XCURSOR_DEFINITIONS})
                break()
             else()
-               message( STATUS "${_TMP_XCURSOR_DIR}/DependenciesAndLibraries.cmake not found")
+               message( STATUS "${_TMP_XCURSOR_DIR} not found")
             endif()
          endforeach()
       else()
@@ -519,16 +491,19 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          message( FATAL_ERROR "XCURSOR_LIBRARY was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 9E236CF7-0590-4B14-B866-3DFA88FDF5C0;m;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-update;
 # Disable with : `mulle-sourcetree mark m `
 # Disable for this platform: `mulle-sourcetree mark m no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark m no-cmake-sdk-<name>`
 #
 if( NOT M_LIBRARY)
-   find_library( M_LIBRARY NAMES m)
+   find_library( M_LIBRARY NAMES
+      m
+   )
    message( STATUS "M_LIBRARY is ${M_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
@@ -539,11 +514,7 @@ if( NOT M_LIBRARY)
       # Add M_LIBRARY to OS_SPECIFIC_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark m no-cmake-add`
       #
-      set( OS_SPECIFIC_LIBRARIES
-         ${OS_SPECIFIC_LIBRARIES}
-         ${M_LIBRARY}
-         CACHE INTERNAL "need to cache this"
-      )
+      list( APPEND OS_SPECIFIC_LIBRARIES ${M_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -554,14 +525,13 @@ if( NOT M_LIBRARY)
       get_filename_component( _TMP_M_ROOT "${_TMP_M_ROOT}" DIRECTORY)
       #
       #
-      # Search for "DependenciesAndLibraries.cmake" to include.
+      # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
       # Disable with: `mulle-sourcetree mark m no-cmake-dependency`
       #
       foreach( _TMP_M_NAME "m")
          set( _TMP_M_DIR "${_TMP_M_ROOT}/include/${_TMP_M_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( EXISTS "${_TMP_M_DIR}/DependenciesAndLibraries.cmake")
-            unset( M_DEFINITIONS)
+         if( IS_DIRECTORY "${_TMP_M_DIR}")
             list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_M_DIR}")
             # we only want top level INHERIT_OBJC_LOADERS, so disable them
             if( NOT NO_INHERIT_OBJC_LOADERS)
@@ -570,20 +540,18 @@ if( NOT M_LIBRARY)
             list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
             set( NO_INHERIT_OBJC_LOADERS ON)
             #
-            include( "${_TMP_M_DIR}/DependenciesAndLibraries.cmake")
+            include( "${_TMP_M_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
             list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
             list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
-            #
             list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_M_DIR}")
-            set( INHERITED_DEFINITIONS
-               ${INHERITED_DEFINITIONS}
-               ${M_DEFINITIONS}
-               CACHE INTERNAL "need to cache this"
-            )
+            #
+            unset( M_DEFINITIONS)
+            include( "${_TMP_M_DIR}/Definitions.cmake" OPTIONAL)
+            list( APPEND INHERITED_DEFINITIONS ${M_DEFINITIONS})
             break()
          else()
-            message( STATUS "${_TMP_M_DIR}/DependenciesAndLibraries.cmake not found")
+            message( STATUS "${_TMP_M_DIR} not found")
          endif()
       endforeach()
    else()
@@ -597,10 +565,13 @@ endif()
 # Generated from sourcetree: FC2F2B21-F103-4EB3-9FEB-A27A82BA940F;Cocoa;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark Cocoa `
 # Disable for this platform: `mulle-sourcetree mark Cocoa no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Cocoa no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT COCOA_FRAMEWORK)
-      find_library( COCOA_FRAMEWORK NAMES Cocoa)
+      find_library( COCOA_FRAMEWORK NAMES
+         Cocoa
+      )
       message( STATUS "COCOA_FRAMEWORK is ${COCOA_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -611,60 +582,58 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add COCOA_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark Cocoa no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${COCOA_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${COCOA_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark Cocoa no-require-link`
          message( FATAL_ERROR "COCOA_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 812D7CFB-C087-4F5B-A359-08AE8A7DF857;IOKit;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark IOKit `
 # Disable for this platform: `mulle-sourcetree mark IOKit no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark IOKit no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-   if( NOT IOKIT_FRAMEWORK)
-      find_library( IOKIT_FRAMEWORK NAMES IOKit)
-      message( STATUS "IOKIT_FRAMEWORK is ${IOKIT_FRAMEWORK}")
+   if( NOT IO_KIT_FRAMEWORK)
+      find_library( IO_KIT_FRAMEWORK NAMES
+         IOKit
+      )
+      message( STATUS "IO_KIT_FRAMEWORK is ${IO_KIT_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
       # it ends up being descending, which is what we need.
       #
-      if( IOKIT_FRAMEWORK)
+      if( IO_KIT_FRAMEWORK)
          #
-         # Add IOKIT_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
+         # Add IO_KIT_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark IOKit no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${IOKIT_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${IO_KIT_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark IOKit no-require-link`
-         message( FATAL_ERROR "IOKIT_FRAMEWORK was not found")
+         message( FATAL_ERROR "IO_KIT_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: FA5ED07F-FD91-4BCD-B062-289D439FF51A;CoreFoundation;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark CoreFoundation `
 # Disable for this platform: `mulle-sourcetree mark CoreFoundation no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark CoreFoundation no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT CORE_FOUNDATION_FRAMEWORK)
-      find_library( CORE_FOUNDATION_FRAMEWORK NAMES CoreFoundation)
+      find_library( CORE_FOUNDATION_FRAMEWORK NAMES
+         CoreFoundation
+      )
       message( STATUS "CORE_FOUNDATION_FRAMEWORK is ${CORE_FOUNDATION_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -675,28 +644,27 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add CORE_FOUNDATION_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark CoreFoundation no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${CORE_FOUNDATION_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_FOUNDATION_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark CoreFoundation no-require-link`
          message( FATAL_ERROR "CORE_FOUNDATION_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 1081C619-3BE9-4530-89F1-E411FB9FF7FE;CoreServices;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark CoreServices `
 # Disable for this platform: `mulle-sourcetree mark CoreServices no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark CoreServices no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT CORE_SERVICES_FRAMEWORK)
-      find_library( CORE_SERVICES_FRAMEWORK NAMES CoreServices)
+      find_library( CORE_SERVICES_FRAMEWORK NAMES
+         CoreServices
+      )
       message( STATUS "CORE_SERVICES_FRAMEWORK is ${CORE_SERVICES_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -707,28 +675,27 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add CORE_SERVICES_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark CoreServices no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${CORE_SERVICES_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_SERVICES_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark CoreServices no-require-link`
          message( FATAL_ERROR "CORE_SERVICES_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: FBFF2372-EABB-4CAB-8960-4B1EA492788A;CoreGraphics;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark CoreGraphics `
 # Disable for this platform: `mulle-sourcetree mark CoreGraphics no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark CoreGraphics no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT CORE_GRAPHICS_FRAMEWORK)
-      find_library( CORE_GRAPHICS_FRAMEWORK NAMES CoreGraphics)
+      find_library( CORE_GRAPHICS_FRAMEWORK NAMES
+         CoreGraphics
+      )
       message( STATUS "CORE_GRAPHICS_FRAMEWORK is ${CORE_GRAPHICS_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -739,28 +706,27 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add CORE_GRAPHICS_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark CoreGraphics no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${CORE_GRAPHICS_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_GRAPHICS_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark CoreGraphics no-require-link`
          message( FATAL_ERROR "CORE_GRAPHICS_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 7A886CF5-725A-4018-928D-49C187098C09;Foundation;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark Foundation `
 # Disable for this platform: `mulle-sourcetree mark Foundation no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Foundation no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT FOUNDATION_FRAMEWORK)
-      find_library( FOUNDATION_FRAMEWORK NAMES Foundation)
+      find_library( FOUNDATION_FRAMEWORK NAMES
+         Foundation
+      )
       message( STATUS "FOUNDATION_FRAMEWORK is ${FOUNDATION_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -771,28 +737,27 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add FOUNDATION_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark Foundation no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${FOUNDATION_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${FOUNDATION_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark Foundation no-require-link`
          message( FATAL_ERROR "FOUNDATION_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()
 
 
 #
 # Generated from sourcetree: 5CE75B54-B6E1-4BE3-98C7-DE160D6C541C;AppKit;no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-header,no-share,no-update,only-framework,only-platform-darwin;
 # Disable with : `mulle-sourcetree mark AppKit `
 # Disable for this platform: `mulle-sourcetree mark AppKit no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark AppKit no-cmake-sdk-<name>`
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT APP_KIT_FRAMEWORK)
-      find_library( APP_KIT_FRAMEWORK NAMES AppKit)
+      find_library( APP_KIT_FRAMEWORK NAMES
+         AppKit
+      )
       message( STATUS "APP_KIT_FRAMEWORK is ${APP_KIT_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -803,15 +768,11 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
          # Add APP_KIT_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
          # Disable with: `mulle-sourcetree mark AppKit no-cmake-add`
          #
-         set( ALL_LOAD_OS_SPECIFIC_FRAMEWORKS
-            ${ALL_LOAD_OS_SPECIFIC_FRAMEWORKS}
-            ${APP_KIT_FRAMEWORK}
-            CACHE INTERNAL "need to cache this"
-         )
+         list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${APP_KIT_FRAMEWORK})
          # intentionally left blank
       else()
          # Disable with: `mulle-sourcetree mark AppKit no-require-link`
          message( FATAL_ERROR "APP_KIT_FRAMEWORK was not found")
       endif()
    endif()
-endif()
+   endif()

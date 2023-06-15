@@ -73,10 +73,10 @@
 - (void) updateScreenInfo
 {
    SDL_DisplayMode   mode;
-   BOOL              divisor;
-   assert( [NSThread mulleIsMainThread]);
    char              bits[ 5];   // r g b a x
-   char              idx[ 5];   // r g b a x
+   unsigned char     idx[ 5];   // r g b a x
+
+   assert( [NSThread mulleIsMainThread]);
 
    [_infoLock lock];
    {
