@@ -79,6 +79,7 @@
    case UICursorDrag             : sdlShape = SDL_SYSTEM_CURSOR_HAND; break;
    case UICursorHorizontalResize : sdlShape = SDL_SYSTEM_CURSOR_SIZEWE; break;
    case UICursorVerticalResize   : sdlShape = SDL_SYSTEM_CURSOR_SIZENS; break;
+   case UICursorDiagonalResize   : sdlShape = SDL_SYSTEM_CURSOR_SIZENWSE; break;
    }
 
    return( SDL_CreateSystemCursor( sdlShape));

@@ -18,14 +18,13 @@ endif()
 # Disable for a sdk: `mulle-sourcetree mark MulleUIApplication no-cmake-sdk-<name>`
 #
 if( NOT MULLE_UI_APPLICATION_LIBRARY)
-   if( DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
-      find_library( MULLE_UI_APPLICATION_LIBRARY NAMES
-         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-         ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX}
-         MulleUIApplication
-         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
-      )
-   else()
+   find_library( MULLE_UI_APPLICATION_LIBRARY NAMES
+      ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+      ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX}
+      MulleUIApplication
+      NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
+   )
+   if( NOT MULLE_UI_APPLICATION_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
       find_library( MULLE_UI_APPLICATION_LIBRARY NAMES
          ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
          ${CMAKE_STATIC_LIBRARY_PREFIX}MulleUIApplication${CMAKE_STATIC_LIBRARY_SUFFIX}
@@ -95,23 +94,22 @@ endif()
 
 
 #
-# Generated from sourcetree: C7B68498-4B21-46B0-B574-DFC3C5FAE353;SDL2;no-singlephase;SDL2,SDL2d
+# Generated from sourcetree: C7B68498-4B21-46B0-B574-DFC3C5FAE353;SDL2;no-all-load,no-import;SDL2,SDL2d
 # Disable with : `mulle-sourcetree mark SDL2 no-link`
 # Disable for this platform: `mulle-sourcetree mark SDL2 no-cmake-platform-${MULLE_UNAME}`
 # Disable for a sdk: `mulle-sourcetree mark SDL2 no-cmake-sdk-<name>`
 #
 if( NOT SD_L2_LIBRARY)
-   if( DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
-      find_library( SD_L2_LIBRARY NAMES
-         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX}
-         SDL2
-         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-         ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_STATIC_LIBRARY_SUFFIX}
-         SDL2d
-         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
-      )
-   else()
+   find_library( SD_L2_LIBRARY NAMES
+      ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+      ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX}
+      SDL2
+      ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+      ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2d${CMAKE_STATIC_LIBRARY_SUFFIX}
+      SDL2d
+      NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
+   )
+   if( NOT SD_L2_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
       find_library( SD_L2_LIBRARY NAMES
          ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
          ${CMAKE_STATIC_LIBRARY_PREFIX}SDL2${CMAKE_STATIC_LIBRARY_SUFFIX}
@@ -128,10 +126,10 @@ if( NOT SD_L2_LIBRARY)
    #
    if( SD_L2_LIBRARY)
       #
-      # Add SD_L2_LIBRARY to ALL_LOAD_DEPENDENCY_LIBRARIES list.
+      # Add SD_L2_LIBRARY to DEPENDENCY_LIBRARIES list.
       # Disable with: `mulle-sourcetree mark SDL2 no-cmake-add`
       #
-      list( APPEND ALL_LOAD_DEPENDENCY_LIBRARIES ${SD_L2_LIBRARY})
+      list( APPEND DEPENDENCY_LIBRARIES ${SD_L2_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -150,9 +148,17 @@ if( NOT SD_L2_LIBRARY)
          # use explicit path to avoid "surprises"
          if( IS_DIRECTORY "${_TMP_SD_L2_DIR}")
             list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_SD_L2_DIR}")
+            # we only want top level INHERIT_OBJC_LOADERS, so disable them
+            if( NOT NO_INHERIT_OBJC_LOADERS)
+               set( NO_INHERIT_OBJC_LOADERS OFF)
+            endif()
+            list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
+            set( NO_INHERIT_OBJC_LOADERS ON)
             #
             include( "${_TMP_SD_L2_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
+            list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
+            list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
             list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_SD_L2_DIR}")
             #
             unset( SD_L2_DEFINITIONS)
@@ -163,19 +169,6 @@ if( NOT SD_L2_LIBRARY)
             message( STATUS "${_TMP_SD_L2_DIR} not found")
          endif()
       endforeach()
-      #
-      # Search for "MulleObjCLoader+<name>.h" in include directory.
-      # Disable with: `mulle-sourcetree mark SDL2 no-cmake-loader`
-      #
-      if( NOT NO_INHERIT_OBJC_LOADERS)
-         foreach( _TMP_SD_L2_NAME "SDL2" "SDL2d")
-            set( _TMP_SD_L2_FILE "${_TMP_SD_L2_ROOT}/include/${_TMP_SD_L2_NAME}/MulleObjCLoader+${_TMP_SD_L2_NAME}.h")
-            if( EXISTS "${_TMP_SD_L2_FILE}")
-               list( APPEND INHERITED_OBJC_LOADERS ${_TMP_SD_L2_FILE})
-               break()
-            endif()
-         endforeach()
-      endif()
    else()
       # Disable with: `mulle-sourcetree mark SDL2 no-require-link`
       message( FATAL_ERROR "SD_L2_LIBRARY was not found")

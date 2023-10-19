@@ -39,7 +39,7 @@ static struct
 
 
 // as we don't know, if we even use OpenGL here
-static int   defaultFrameCallback( SDLOSWindow *window)
+static UIWindowDisplayBits   defaultFrameCallback( SDLOSWindow *window)
 {
    fprintf( stderr, "The SDL window needs a frameCallback.\n"
 "Typically you can use something like this with OpenGL:\n"
@@ -629,9 +629,9 @@ static char  *context_profile_utf8string( int value)
 {
    switch( value)
    {
-   case SDL_GL_CONTEXT_PROFILE_COMPATIBILITY : return( "");
-   case SDL_GL_CONTEXT_PROFILE_CORE          : return( "Core API");
-   case SDL_GL_CONTEXT_PROFILE_ES            : return( "ES API");
+   case SDL_GL_CONTEXT_PROFILE_COMPATIBILITY : return( "Full_API");
+   case SDL_GL_CONTEXT_PROFILE_CORE          : return( "Core_API");
+   case SDL_GL_CONTEXT_PROFILE_ES            : return( "ES_API");
    default                                   : return( "?");
    }
 }
@@ -947,6 +947,16 @@ static struct
 }
 
 
+
+- (void) os_setCursor:(UICursor *) cursor
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetCursor( cursor);
+}
+
+
 //
 // OS Pasteboard
 // prefix with os ?
@@ -997,7 +1007,7 @@ static struct
    mulle_relativetime_t   diff;
    mulle_relativetime_t   left;
    mulle_relativetime_t   frameRate;
-   int                    didAnimate;
+   NSUInteger             displayBits;
 
    assert( [NSThread mulleIsMainThread]);
 
@@ -1027,7 +1037,7 @@ static struct
 
    [self os_activateGraphicsContext];
    {
-     didAnimate = (*self->_frameCallback)( self);
+     displayBits = (*self->_frameCallback)( self);
      [self os_swapBuffers];
    }
    [self os_deactivateGraphicsContext];
@@ -1037,7 +1047,9 @@ static struct
 //   fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
 //                           self, now, mulle_absolutetime_now());
 
-   return( didAnimate ? _windowInfo.frameRate : frameRate);
+   return( (displayBits & UIWindowDisplayNeedsAnimation)
+            ? _windowInfo.frameRate
+            : frameRate);
 }
 
 

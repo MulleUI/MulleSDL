@@ -495,6 +495,144 @@ if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
 
 
 #
+# Generated from sourcetree: CAA188D7-8345-4719-AF40-2DFD7F7E2647;Xext;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-singlephase,no-update;
+# Disable with : `mulle-sourcetree mark Xext `
+# Disable for this platform: `mulle-sourcetree mark Xext no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xext no-cmake-sdk-<name>`
+#
+if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+   if( NOT XEXT_LIBRARY)
+      find_library( XEXT_LIBRARY NAMES
+         Xext
+      )
+      message( STATUS "XEXT_LIBRARY is ${XEXT_LIBRARY}")
+      #
+      # The order looks ascending, but due to the way this file is read
+      # it ends up being descending, which is what we need.
+      #
+      if( XEXT_LIBRARY)
+         #
+         # Add XEXT_LIBRARY to OS_SPECIFIC_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark Xext no-cmake-add`
+         #
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XEXT_LIBRARY})
+         #
+         # Inherit information from dependency.
+         # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
+         # Disable with: `mulle-sourcetree mark Xext no-cmake-inherit`
+         #
+         # temporarily expand CMAKE_MODULE_PATH
+         get_filename_component( _TMP_XEXT_ROOT "${XEXT_LIBRARY}" DIRECTORY)
+         get_filename_component( _TMP_XEXT_ROOT "${_TMP_XEXT_ROOT}" DIRECTORY)
+         #
+         #
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
+         # Disable with: `mulle-sourcetree mark Xext no-cmake-dependency`
+         #
+         foreach( _TMP_XEXT_NAME "Xext")
+            set( _TMP_XEXT_DIR "${_TMP_XEXT_ROOT}/include/${_TMP_XEXT_NAME}/cmake")
+            # use explicit path to avoid "surprises"
+            if( IS_DIRECTORY "${_TMP_XEXT_DIR}")
+               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XEXT_DIR}")
+               # we only want top level INHERIT_OBJC_LOADERS, so disable them
+               if( NOT NO_INHERIT_OBJC_LOADERS)
+                  set( NO_INHERIT_OBJC_LOADERS OFF)
+               endif()
+               list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
+               set( NO_INHERIT_OBJC_LOADERS ON)
+               #
+               include( "${_TMP_XEXT_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
+               #
+               list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
+               list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
+               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XEXT_DIR}")
+               #
+               unset( XEXT_DEFINITIONS)
+               include( "${_TMP_XEXT_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XEXT_DEFINITIONS})
+               break()
+            else()
+               message( STATUS "${_TMP_XEXT_DIR} not found")
+            endif()
+         endforeach()
+      else()
+         # Disable with: `mulle-sourcetree mark Xext no-require-link`
+         message( FATAL_ERROR "XEXT_LIBRARY was not found")
+      endif()
+   endif()
+   endif()
+
+
+#
+# Generated from sourcetree: C1AE3C70-A700-4E8A-9946-89F9962023BB;Xfixes;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-update;
+# Disable with : `mulle-sourcetree mark Xfixes `
+# Disable for this platform: `mulle-sourcetree mark Xfixes no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark Xfixes no-cmake-sdk-<name>`
+#
+if( NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+   if( NOT XFIXES_LIBRARY)
+      find_library( XFIXES_LIBRARY NAMES
+         Xfixes
+      )
+      message( STATUS "XFIXES_LIBRARY is ${XFIXES_LIBRARY}")
+      #
+      # The order looks ascending, but due to the way this file is read
+      # it ends up being descending, which is what we need.
+      #
+      if( XFIXES_LIBRARY)
+         #
+         # Add XFIXES_LIBRARY to OS_SPECIFIC_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark Xfixes no-cmake-add`
+         #
+         list( APPEND OS_SPECIFIC_LIBRARIES ${XFIXES_LIBRARY})
+         #
+         # Inherit information from dependency.
+         # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
+         # Disable with: `mulle-sourcetree mark Xfixes no-cmake-inherit`
+         #
+         # temporarily expand CMAKE_MODULE_PATH
+         get_filename_component( _TMP_XFIXES_ROOT "${XFIXES_LIBRARY}" DIRECTORY)
+         get_filename_component( _TMP_XFIXES_ROOT "${_TMP_XFIXES_ROOT}" DIRECTORY)
+         #
+         #
+         # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
+         # Disable with: `mulle-sourcetree mark Xfixes no-cmake-dependency`
+         #
+         foreach( _TMP_XFIXES_NAME "Xfixes")
+            set( _TMP_XFIXES_DIR "${_TMP_XFIXES_ROOT}/include/${_TMP_XFIXES_NAME}/cmake")
+            # use explicit path to avoid "surprises"
+            if( IS_DIRECTORY "${_TMP_XFIXES_DIR}")
+               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_XFIXES_DIR}")
+               # we only want top level INHERIT_OBJC_LOADERS, so disable them
+               if( NOT NO_INHERIT_OBJC_LOADERS)
+                  set( NO_INHERIT_OBJC_LOADERS OFF)
+               endif()
+               list( APPEND _TMP_INHERIT_OBJC_LOADERS ${NO_INHERIT_OBJC_LOADERS})
+               set( NO_INHERIT_OBJC_LOADERS ON)
+               #
+               include( "${_TMP_XFIXES_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
+               #
+               list( GET _TMP_INHERIT_OBJC_LOADERS -1 NO_INHERIT_OBJC_LOADERS)
+               list( REMOVE_AT _TMP_INHERIT_OBJC_LOADERS -1)
+               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_XFIXES_DIR}")
+               #
+               unset( XFIXES_DEFINITIONS)
+               include( "${_TMP_XFIXES_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${XFIXES_DEFINITIONS})
+               break()
+            else()
+               message( STATUS "${_TMP_XFIXES_DIR} not found")
+            endif()
+         endforeach()
+      else()
+         # Disable with: `mulle-sourcetree mark Xfixes no-require-link`
+         message( FATAL_ERROR "XFIXES_LIBRARY was not found")
+      endif()
+   endif()
+   endif()
+
+
+#
 # Generated from sourcetree: 9E236CF7-0590-4B14-B866-3DFA88FDF5C0;m;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-update;
 # Disable with : `mulle-sourcetree mark m `
 # Disable for this platform: `mulle-sourcetree mark m no-cmake-platform-${MULLE_UNAME}`

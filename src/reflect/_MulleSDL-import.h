@@ -23,18 +23,6 @@
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleUIApplication/MulleUIApplication.h>   // MulleUIApplication
 
-// You can tweak the following #import with these commands.
-// (Use C7B68498-4B21-46B0-B574-DFC3C5FAE353 instead of SDL2 if there are duplicate entries)
-//    remove #import: : `mulle-sde dependency mark SDL2 no-header`
-//    rename:              `mulle-sde dependency|library set SDL2 include whatever.h`
-//    reorder:             `mulle-sde dependency move SDL2 <up|down>`
-//    toggle #import:     `mulle-sde dependency mark SDL2 [no-]import`
-//    toggle public:       `mulle-sde dependency mark SDL2 [no-]public`
-//    toggle optional:     `mulle-sde dependency mark SDL2 [no-]require`
-//    remove for platform: `mulle-sde dependency mark SDL2 no-platform-<uname>`
-//        (use `mulle-sourcetree-to-c --unames` to list known values)
-#import <SDL2/SDL.h>   // SDL2
-
 #ifdef __has_include
 # if __has_include( "_MulleSDL-include.h")
 #  include "_MulleSDL-include.h"

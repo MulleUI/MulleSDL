@@ -10,9 +10,8 @@
 #endif
 
 /*
- * MEMO: This version uses SDLOSWindow, it's just the base
- *       glfw code.
-
+ * MEMO: This version uses SDLOSWindow
+ *
  * This creates a platform window, without a graphics context. But...
  * Not useful!!
  *
@@ -37,19 +36,24 @@ static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
 }
 
 
-static void   renderFrame( SDLOSWindow *window)
+
+#define HINTS  SDL_NO_CONTEXT
+//#define HINTS 0
+
+static UIWindowDisplayBits   renderFrame( SDLOSWindow *window)
 {
+#if HINTS != SDL_NO_CONTEXT
    struct MulleIntegerSize   framebufferSize;
 
    framebufferSize = [window os_framebufferSize];
    glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
-   glClearColor( 0, 0, 0, 0);
+   glClearColor( 0.3f, 1.0f, 0.5f, 1.0f);
    glClear( GL_COLOR_BUFFER_BIT);
+#endif
+   return( 0);
 }
 
 
-//#define HINTS  SDL_NO_CONTEXT
-#define HINTS 0
 
 int   main( int argc, char *argv[])
 {

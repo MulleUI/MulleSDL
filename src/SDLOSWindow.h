@@ -134,7 +134,8 @@ static inline int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int
 //
 typedef void   (*SDLOSWindowEventCallback_t)( SDLOSWindow *window, UIWindowEvent *event);
 typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEvent *retainedEvent);
-typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
+
+typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 
 //
 // The SDLOSWindow has the SDL window handle and implicitly the
@@ -199,7 +200,7 @@ typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 @property( assign, getter=isScrollWheelNatural) BOOL    scrollWheelNatural;
 
 @property( assign, readonly) NSUInteger                 styleMask;
-@property( assign) mulle_relativetime_t                 frameRate;
+@property( assign, dynamic) mulle_relativetime_t        frameRate;
 @property( assign, readonly) BOOL                       haveGraphicsContext;
 
 // renderGraphicsContext is always nil right now. A SDL graphics context
@@ -209,6 +210,10 @@ typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 @property( assign) id <UIWindow>                        parentWindow;
 
 @property( assign) BOOL                                 uninitializedFramebuffer;
+
+// this just pertains to the window context, not the nvg context
+// which may be antialiasing as a fallback
+@property( readonly, getter=isAntiAliasing) BOOL        antiAliasing;
 
 
 + (instancetype) windowWithFrame:(CGRect) frame
@@ -317,6 +322,8 @@ typedef int    (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
 - (char *) os_windowInfoUTF8String;
 
 - (void) os_setTitleUTF8String:(char *) s;
+
+- (void) os_setCursor:(void *) cursor;
 
 //
 // OS Pasteboard (Might need to be moved to UIApplication)

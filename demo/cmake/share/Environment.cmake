@@ -15,15 +15,13 @@ if( NOT __ENVIRONMENT__CMAKE__)
    include( StringCase)
 
    if( NOT PROJECT_IDENTIFIER)
-      string( MAKE_C_IDENTIFIER "${PROJECT_NAME}" PROJECT_IDENTIFIER)
+      snakeCaseString( "${PROJECT_NAME}" PROJECT_IDENTIFIER)
    endif()
    if( NOT PROJECT_UPCASE_IDENTIFIER)
-      snakeCaseString( "${PROJECT_IDENTIFIER}" PROJECT_UPCASE_IDENTIFIER)
-      string( TOUPPER "${PROJECT_UPCASE_IDENTIFIER}" PROJECT_UPCASE_IDENTIFIER)
+      string( TOUPPER "${PROJECT_IDENTIFIER}" PROJECT_UPCASE_IDENTIFIER)
    endif()
    if( NOT PROJECT_DOWNCASE_IDENTIFIER)
-      snakeCaseString( "${PROJECT_IDENTIFIER}" PROJECT_DOWNCASE_IDENTIFIER)
-      string( TOLOWER "${PROJECT_DOWNCASE_IDENTIFIER}" PROJECT_DOWNCASE_IDENTIFIER)
+      string( TOLOWER "${PROJECT_IDENTIFIER}" PROJECT_DOWNCASE_IDENTIFIER)
    endif()
 
    if( NOT MULLE_VIRTUAL_ROOT)
@@ -49,13 +47,19 @@ if( NOT __ENVIRONMENT__CMAKE__)
       string( REPLACE ":" ";" MULLE_SDK_PATH "$ENV{MULLE_SDK_PATH}")
    endif()
 
+   # if no MULLE_SDK_PATH is given, assume its not a mulle-sde build
+   # in that case it's probably just cmake, so it would probably be bad to
+   # not pick up dependencies installed into the system, by default
    if( MULLE_SDK_PATH)
       list( GET MULLE_SDK_PATH 0 DEPENDENCY_DIR)
       list( GET MULLE_SDK_PATH 1 ADDICTION_DIR)
+
+      option( DEPENDENCY_IGNORE_SYSTEM_LIBARIES "Ignore system library paths in search for dependencies" ON)
    else()
       if( NOT MULLE_SDK_SUBDIR)
          set( MULLE_SDK_SUBDIR "${CMAKE_BUILD_TYPE}")
       endif()
+      option( DEPENDENCY_IGNORE_SYSTEM_LIBARIES "Ignore system library paths in search for dependencies" OFF)
    endif()
 
    if( NOT DEPENDENCY_DIR)
@@ -73,6 +77,10 @@ if( NOT __ENVIRONMENT__CMAKE__)
             set( DEPENDENCY_DIR "${MULLE_VIRTUAL_ROOT}/dependency")
          endif()
       endif()
+   endif()
+
+   if( NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      message( WARNING "Will also search system paths for dependencies")
    endif()
 
    message( STATUS "DEPENDENCY_DIR=\"${DEPENDENCY_DIR}\"")
@@ -109,7 +117,7 @@ if( NOT __ENVIRONMENT__CMAKE__)
       set( MULLE_SDK_PATH "${DEPENDENCY_DIR}")
    endif()
 
-   # where the output is installed by other depedencies
+   # where the output is installed by other dependencies
    set( MULLE_SDK_DEPENDENCY_DIR "${DEPENDENCY_DIR}/${MULLE_SDK_SUBDIR}")
 
    set( TMP_INCLUDE_DIRS)

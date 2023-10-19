@@ -19,7 +19,9 @@ endif()
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT CORE_VIDEO_FRAMEWORK)
-      find_library( CORE_VIDEO_FRAMEWORK NAMES CoreVideo)
+      find_library( CORE_VIDEO_FRAMEWORK NAMES
+         CoreVideo
+      )
       message( STATUS "CORE_VIDEO_FRAMEWORK is ${CORE_VIDEO_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read
@@ -48,7 +50,9 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
 #
 if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
    if( NOT OPEN_GL_FRAMEWORK)
-      find_library( OPEN_GL_FRAMEWORK NAMES OpenGL)
+      find_library( OPEN_GL_FRAMEWORK NAMES
+         OpenGL
+      )
       message( STATUS "OPEN_GL_FRAMEWORK is ${OPEN_GL_FRAMEWORK}")
       #
       # The order looks ascending, but due to the way this file is read

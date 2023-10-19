@@ -407,6 +407,8 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 
 - (void) os_initEvents
 {
+   [self os_initWindowEvents];
+   [self os_initInputEvents];
 }
 
 
@@ -460,9 +462,6 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    MulleUILogThisMethod();
 #endif
 
-   if( self->_discardEventsMask & UIEventTypeTouches)
-      return;
-
    button = sdlEvent->button;
 
    switch( sdlEvent->button)
@@ -473,6 +472,9 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    }
 
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
+
+   if( self->_discardEventsMask & UIEventTypeTouches)
+      return;
 
    event = [[UIMouseButtonEvent alloc] initWithInputState:&inputState
                                                    button:button
@@ -516,6 +518,8 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    mulle_fprintf( stderr, "%s %@ (%.1f, %.1f)\n", __PRETTY_FUNCTION__, self, pos.x, pos.y);
 #endif
 
+   _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
+
    //
    // Observed behaviour on linux: Depending on mouse sensitivity, it may
    // become obvious that there is a rounding bug in the Linux mouse handling
@@ -526,7 +530,6 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    if( self->_discardEventsMask & UIEventTypeMotion)
       return;
 
-   _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
    // TODO: wrap in autorelease pool ?
    //       + event don't leak if someone throws
    //       - latency
@@ -558,9 +561,6 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    MulleUILogThisMethod();
 #endif
 
-   if( self->_discardEventsMask & UIEventTypeScroll)
-      return;
-
    offset = CGPointMake( sdlEvent->preciseX, sdlEvent->preciseY);
 
    sensitivity = [self scrollWheelSensitivity];
@@ -578,6 +578,9 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    SDL_GetMouseState( &x, &y);
 
    _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake( x, y));
+
+   if( self->_discardEventsMask & UIEventTypeScroll)
+      return;
 
    event = [[UIMouseScrollEvent alloc] initWithInputState:&inputState
                                              scrollOffset:scrollOffset];
@@ -608,9 +611,6 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    MulleUILogThisMethod();
 #endif
 
-   if( self->_discardEventsMask & UIEventTypePresses)
-      return;
-
    key       = mapKeyCode( sdlEvent->keysym.sym);
    scanCode  = mapScanCode( sdlEvent->keysym.scancode);
    action    = sdlEvent->state == SDL_RELEASED
@@ -620,6 +620,9 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 
    SDL_GetMouseState( &x, &y);
    _UIInputStateInitWithSDLKeyboardEvent( &inputState, sdlEvent, CGPointMake( x, y));
+
+   if( self->_discardEventsMask & UIEventTypePresses)
+      return;
 
    event = [[UIKeyboardEvent alloc] initWithInputState:&inputState
                                                    key:key

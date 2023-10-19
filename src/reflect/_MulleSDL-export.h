@@ -9,7 +9,14 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
+#ifndef mulle_sd_l_export_h__
+#define mulle_sd_l_export_h__
+
+
 #import "MulleObjCLoader+MulleSDL.h"
 #import "SDLOSScreen.h"
 #import "SDLOSWindow+UIEvent.h"
 #import "SDLOSWindow.h"
+
+
+#endif

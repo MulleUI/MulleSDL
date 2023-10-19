@@ -11,3 +11,15 @@ The SDL window object is **SDLOSWindow**. Each SDLOSWindow has a graphics
 context, that will be later used by a CGContext.
 
 
+> ### MEMO
+>
+> 1. MulleSDL is a little behind MulleGLFW usually.
+>
+> 2. To build SDL2 with configure say:
+>
+> ``` bash
+> mulle-sde craftinfo set SDL2 PLUGIN_PREFERENCES "configure:cmake"
+> ```
+>
+> This will slow down build speed considerably though.
+>
