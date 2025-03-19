@@ -173,9 +173,10 @@ static void   init_scene( void)
 }
 
 
-static void   display( SDLOSWindow *gWindow)
+static UIWindowDisplayBits   display( id <UIOSWindow> window_in)
 {
-   struct MulleIntegerSize    framebufferSize;
+   SDLOSWindow            *gWindow = MULLE_OBJC_CLASS_CAST( SDLOSWindow, window_in);
+   CGPixelSize            framebufferSize;
    float                  ratio;
    mulle_absolutetime_t   now;
 
@@ -206,6 +207,7 @@ static void   display( SDLOSWindow *gWindow)
 
 // not needed
    glFlush();
+   return( 0);
 }
 
 
@@ -358,7 +360,7 @@ int   main( int argc, char *argv[])
       // so the Hz here don't really matter.
       [gWindow setFrameRate: 1 / 1000.0];
    }
-   return( [app run]);
+   return( [app runApp]);
 }
 
 

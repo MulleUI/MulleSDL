@@ -15,7 +15,6 @@ src/SDLOSScreen.m
 src/SDLOSWindow+UIEvent.m
 src/SDLOSWindow.m
 src/UIApplication+SDL.m
-src/UIEvent+SDL.m
 )
 
 #

@@ -22,6 +22,8 @@
 
 - (void) updateWindowInfo;
 
+- (void) os_finalizeEvents;
+
 @end
 
 

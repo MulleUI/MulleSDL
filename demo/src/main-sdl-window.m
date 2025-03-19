@@ -21,9 +21,10 @@
  *
  * The only interesting thing happening is the output of the fprintf.
  */
-static int   frameCallback( SDLOSWindow *window)
+static UIWindowDisplayBits   frameCallback( id <UIOSWindow> window_in)
 {
-   struct MulleIntegerSize   framebufferSize;
+   SDLOSWindow   *window = MULLE_OBJC_CLASS_CAST( SDLOSWindow, window_in);
+   CGPixelSize   framebufferSize;
 
    framebufferSize = [window os_framebufferSize];
    glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
@@ -65,7 +66,7 @@ int   main( int argc, char *argv[])
 
    app = [UIApplication sharedInstance];
 
-   for( i = 0; screen = [app screenAtIndex:i]; i++)
+   for( i = 0; (screen = [app screenAtIndex:i]); i++)
    {
       [screen getScreenInfo:&info];
 
@@ -130,7 +131,7 @@ int   main( int argc, char *argv[])
 
       [app addWindow:window];
    }
-   return( [app run]);
+   return( [app runApp]);
 }
 
 

@@ -43,7 +43,7 @@ static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
 static UIWindowDisplayBits   renderFrame( SDLOSWindow *window)
 {
 #if HINTS != SDL_NO_CONTEXT
-   struct MulleIntegerSize   framebufferSize;
+   CGPixelSize   framebufferSize;
 
    framebufferSize = [window os_framebufferSize];
    glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
@@ -78,7 +78,7 @@ int   main( int argc, char *argv[])
       [window setOtherRetainedEventsCallback:otherRetainedEventsCallback];
       [window setFrameCallback:renderFrame];
    }
-   return( [app run]);
+   return( [app runApp]);
 }
 
 

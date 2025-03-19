@@ -47,6 +47,15 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 }
 
 
+- (void) os_finalizeWindowEvents
+{
+   assert( _window);
+
+   assert( [NSThread mulleIsMainThread]);
+}
+
+
+
 
 - (void) _updateWindowRefreshRate
 {
@@ -59,7 +68,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 #endif
    screen                  = [UIApp screenForFrame:_windowInfo.base.frame
                             primaryIfNoneMatches:YES];
-   _windowInfo.refreshRate = screen ? [screen refreshRate] : (1.0 / 60.0);
+   _windowInfo.refreshRate = screen ? [screen refreshRate] : UIScreenAssumedRefreshRate;
 }
 
 
@@ -99,13 +108,13 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 - (void) _windowMoveCallback:(SDL_WindowEvent *) sdlEvent
 {
    UIWindowEvent          *event;
-   struct MulleIntegerPoint   position;
+   CGPixelPoint   position;
 
 #ifdef CALLBACK_DEBUG
    MulleUILogThisMethod();
 #endif
 
-   position = MulleIntegerPointMake( sdlEvent->data1, sdlEvent->data2);
+   position = CGPixelPointMake( sdlEvent->data1, sdlEvent->data2);
 
 //   fprintf( stderr, "%p moved: x=%d y=%d\n", self, xpos, ypos);
    [_windowInfoLock lock];
@@ -123,13 +132,13 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 - (void) _windowResizeCallback:(SDL_WindowEvent *) sdlEvent
 {
    UIWindowEvent         *event;
-   struct MulleIntegerSize   size;
+   CGPixelSize   size;
 
 #if defined( CALLBACK_DEBUG) || defined( RESIZE_CALLBACK_DEBUG)
     MulleUILog( "w=%d h=%d", sdlEvent->data1, sdlEvent->data2);
 #endif
 
-   size = MulleIntegerSizeMake( sdlEvent->data1, sdlEvent->data2);
+   size = CGPixelSizeMake( sdlEvent->data1, sdlEvent->data2);
 
    // this assert can fail... it doesn't fail often but it can.
    // reason being, because the window manager is resizing in another
@@ -152,7 +161,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 
 
 //
-//- (void) _windowFramebufferResizeCallback:(struct MulleIntegerSize) size
+//- (void) _windowFramebufferResizeCallback:(CGPixelSize) size
 //{
 //   UIWindowEvent   *event;
 //
@@ -405,10 +414,28 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 }
 
 
+- (void) os_finalizeInputEvents
+{
+   assert( _window);
+
+   assert( [NSThread mulleIsMainThread]);
+
+   // input device events
+}
+
+
+
 - (void) os_initEvents
 {
    [self os_initWindowEvents];
    [self os_initInputEvents];
+}
+
+
+- (void) os_finalizeEvents
+{
+   [self os_finalizeInputEvents];
+   [self os_finalizeWindowEvents];
 }
 
 
@@ -471,6 +498,8 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    case SDL_BUTTON_RIGHT  : button = UIEventMouseButtonRight; break;
    }
 
+   // hmm ...
+   // i think we are not doing "chorded" mouse clicks correctly here
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
    if( self->_discardEventsMask & UIEventTypeTouches)
@@ -627,7 +656,8 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    event = [[UIKeyboardEvent alloc] initWithInputState:&inputState
                                                    key:key
                                               scanCode:scanCode
-                                                action:action];
+                                                action:action
+                                             isARepeat:NO];
   _otherRetainedEventsCallback( self, event);
 }
 

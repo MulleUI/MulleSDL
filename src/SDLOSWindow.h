@@ -135,8 +135,6 @@ static inline int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int
 typedef void   (*SDLOSWindowEventCallback_t)( SDLOSWindow *window, UIWindowEvent *event);
 typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEvent *retainedEvent);
 
-typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window);
-
 //
 // The SDLOSWindow has the SDL window handle and implicitly the
 // drawing context. A UIWindow will have possibly two SDLOSWindows
@@ -193,7 +191,7 @@ typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window
 //
 // very basic rendering and event support. Does not use CGContext!
 // view port is not setup and framebuffer is not cleared!
-@property( assign) SDLOSWindowFrameCallback_t           frameCallback;
+@property( assign) UIOSWindowFrameCallback_t            frameCallback;
 
 @property( assign) NSUInteger                           discardEventsMask;
 @property( assign) CGFloat                              scrollWheelSensitivity;
@@ -208,6 +206,8 @@ typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window
 @property( assign, readonly) id <UIGraphicsContext>     renderGraphicsContext;
 
 @property( assign) id <UIWindow>                        parentWindow;
+
+@property( assign) NSUInteger                           debuggingFlags   MULLE_OBJC_THREADSAFE_PROPERTY;
 
 @property( assign) BOOL                                 uninitializedFramebuffer;
 
@@ -297,15 +297,15 @@ typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window
 - (void) os_setWindowSize:(CGSize) size;
 - (void) os_setSwapInterval:(NSUInteger) value;
 
-- (struct MulleIntegerSize) os_framebufferSize;
+- (CGPixelSize) os_framebufferSize;
 
 - (CGVector) os_UIScale;
 
 // bind GL context of the window to the current thread
 // synonymous with activate
-- (void) os_activateGraphicsContext;
-- (void) os_deactivateGraphicsContext;
-- (BOOL) os_tryActivateGraphicsContext;
+- (void) os_activateGraphicsContext       MULLE_OBJC_THREADSAFE_METHOD;
+- (void) os_deactivateGraphicsContext     MULLE_OBJC_THREADSAFE_METHOD;
+- (BOOL) os_tryActivateGraphicsContext    MULLE_OBJC_THREADSAFE_METHOD;
 - (void) os_swapBuffers;
 
 // This method can be called from any thread
@@ -321,7 +321,7 @@ typedef UIWindowDisplayBits   (*SDLOSWindowFrameCallback_t)( SDLOSWindow *window
 - (char *) os_contextInfoUTF8String;
 - (char *) os_windowInfoUTF8String;
 
-- (void) os_setTitleUTF8String:(char *) s;
+- (void) os_setTitleUTF8String:(char *) s   MULLE_UI_MAIN_THREAD_ONLY;
 
 - (void) os_setCursor:(void *) cursor;
 

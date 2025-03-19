@@ -11,7 +11,7 @@
 
 @interface SDLOSWindow( UIEventFuture)
 
-- (void) _windowFramebufferResizeCallback:(struct MulleIntegerSize) size;
+- (void) _windowFramebufferResizeCallback:(CGPixelSize) size;
 
 @end
 
@@ -26,26 +26,60 @@ static void   free_bounce( void *block, struct mulle_allocator *allocator)
    SDL_free( block);
 }
 
+- (BOOL) __isUIOSWindow
+{
+   return( YES);
+}
+
+
+static struct
+{
+   mulle_atomic_pointer_t   shareIds;
+   NSUInteger               _debuggingFlags;
+} Self;
+
+
+
++ (void) initialize
+{
+   char   *s;
+
+   // don't run again for subclass
+   if( MulleObjCClassGetID( self) != @selector( SDLOSWindow))
+      return;
+
+   s = getenv( MULLE_C_STRINGIFY( SDLOSWindow) "DebuggingFlags");
+   if( ! s)
+      s = getenv( "UIOSWindowDebuggingFlags");
+   if( ! s)
+      s = getenv( "UIDebuggingFlags");
+   if( s)
+      Self._debuggingFlags = strtol( s, NULL, 0);
+}
+
+
++ (void) setDebuggingFlags:(NSUInteger) flag   MULLE_OBJC_THREADSAFE_METHOD
+{
+   Self._debuggingFlags = flag;
+}
+
+
 
 + (void) load
 {
    SDL_allocator.free = free_bounce;
 }
 
-static struct
-{
-   mulle_atomic_pointer_t   shareIds;
-} Self;
-
 
 // as we don't know, if we even use OpenGL here
-static UIWindowDisplayBits   defaultFrameCallback( SDLOSWindow *window)
+static UIWindowDisplayBits   defaultFrameCallback( id <UIOSWindow> window_in)
 {
    fprintf( stderr, "The SDL window needs a frameCallback.\n"
 "Typically you can use something like this with OpenGL:\n"
-"   static int  frameCallback( SDLOSWindow *window)\n"
+"   static UIWindowDisplayBits  frameCallback( id <UIOSWindow> window_in)\n"
 "   {\n"
-"      struct MulleIntegerSize   framebufferSize;\n"
+"      SDLOSWindow   *window = MULLE_OBJC_CLASS_CAST( SDLOSWindow, window_in);\n"
+"      CGPixelSize   framebufferSize;\n"
 "\n"
 "      framebufferSize = [window os_framebufferSize];\n"
 "      glViewport( 0, 0, framebufferSize.width, framebufferSize.height);\n"
@@ -173,6 +207,12 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
 #ifdef DEBUG
    break_on_me();
+#endif
+
+#ifdef SDL_OS_WINDOW_DEBUGGING_FLAGS
+   _debuggingFlags = SDL_OS_WINDOW_DEBUGGING_FLAGS;
+#else
+   _debuggingFlags = Self._debuggingFlags;
 #endif
 
    // TODO: create windows invisible always, but make visible after first
@@ -776,9 +816,19 @@ static struct
    {
       // https://github.com/glfw/glfw/issues/2109
       if( (SDL_GetWindowFlags( _window) & (SDL_WINDOW_SHOWN|SDL_WINDOW_HIDDEN)) == SDL_WINDOW_SHOWN)
+      {
          SDL_GL_SwapWindow( _window);
+         _lastSwapBuffersTimestamp = mulle_absolutetime_now();
+      }
    }
 }
+
+// hmm, need to thread protect this...
+- (mulle_absolutetime_t) lastSwapBuffersTimestamp
+{
+   return( _lastSwapBuffersTimestamp);
+}
+
 
 
 - (void) os_setSwapInterval:(NSUInteger) value
@@ -815,12 +865,14 @@ static struct
 
 - (void) applicationDidAddWindow:(UIApplication *) app
 {
+   assert( [NSThread mulleIsMainThread]);
    // ignore
 }
 
 
 - (void) applicationDidRemoveWindow:(UIApplication *) app
 {
+   assert( [NSThread mulleIsMainThread]);
    [self mullePerformFinalize];
 }
 
@@ -924,7 +976,7 @@ static struct
 }
 
 
-- (struct MulleIntegerSize) os_framebufferSize
+- (CGPixelSize) os_framebufferSize
 {
    int   w;
    int   h;
@@ -933,7 +985,7 @@ static struct
    assert( _window);
 
    SDL_GL_GetDrawableSize( _window, &w, &h);  // just to be sure...
-   return( MulleIntegerSizeMake( w, h));
+   return( CGPixelSizeMake( w, h));
 }
 
 
@@ -945,7 +997,6 @@ static struct
 //   return( CGVectorMake( xscale, yscale));
    return( CGVectorMake( 1.0, 1.0));
 }
-
 
 
 - (void) os_setCursor:(UICursor *) cursor
@@ -998,7 +1049,7 @@ static struct
    // events, which it shouldn't :) and then it will ask us if we need
    // to draw the frame...
    //
-   [UIEvent os_sendEmptyEvent];
+   [[UIApplication sharedInstance] os_sendEmptyEvent];
 }
 
 
@@ -1042,14 +1093,12 @@ static struct
    }
    [self os_deactivateGraphicsContext];
 
-   _lastSwapBuffersTimestamp = now;  // or do we need ..._now() here ?
-
 //   fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
 //                           self, now, mulle_absolutetime_now());
 
    return( (displayBits & UIWindowDisplayNeedsAnimation)
-            ? _windowInfo.frameRate
-            : frameRate);
+           ? _windowInfo.frameRate
+           : frameRate);
 }
 
 
@@ -1079,6 +1128,17 @@ static struct
 - (void) writeOSWindowPropertyChangesIfNeeded
 {
    // SDLOS windows property changes immediately
+}
+
+
+- (char *) UTF8String
+{
+   char   *s;
+
+   s = MulleObjC_asprintf( "<%s %p>",
+                           MulleObjCInstanceGetClassNameUTF8String( self),
+                           self);
+   return( s);
 }
 
 @end

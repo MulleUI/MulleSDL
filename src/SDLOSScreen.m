@@ -50,7 +50,7 @@
 
    [self updateScreenInfo];
 
-   name = [self os_name];
+   name = [self os_nameUTF8String];
    if( ! name)
       name = MulleObjC_asprintf( "Unnamed monitor %td", _displayIndex);
 
@@ -137,7 +137,8 @@
          _info.colorBits[ 1] = bits[ 1];
          _info.colorBits[ 2] = bits[ 2];
          _info.colorBits[ 3] = bits[ 3];
-         _info.refreshRate   = 1.0 / (mode.refresh_rate == 0 ? 60 : mode.refresh_rate);
+                               // assume "ink" has a zero refresh rate
+         _info.refreshRate   = mode.refresh_rate == 0.0 ? 0.0 : 1.0 / mode.refresh_rate;
       }
    }
    [_infoLock unlock];
@@ -232,7 +233,7 @@
 //{
 //   return( self);
 //}
-- (char *) os_name
+- (char *) os_nameUTF8String
 {
    assert( [NSThread mulleIsMainThread]);
 
@@ -285,7 +286,7 @@
 }
 
 
-- (struct MulleIntegerRect) os_canvas
+- (CGPixelRect) os_canvas
 {
    SDL_Rect   rect;
 
@@ -294,14 +295,14 @@
    if( SDL_GetDisplayUsableBounds( _displayIndex, &rect))
    {
       fprintf( stderr, "%s\n", SDL_GetError());
-      return( MulleIntegerRectZero);
+      return( CGPixelRectZero);
    }
 
-   return( MulleIntegerRectMake( rect.x, rect.y, rect.w, rect.h));
+   return( CGPixelRectMake( rect.x, rect.y, rect.w, rect.h));
 }
 
 
-- (struct MulleIntegerPoint) os_position
+- (CGPixelPoint) os_position
 {
    SDL_Rect   rect;
 
@@ -310,10 +311,10 @@
    if( SDL_GetDisplayBounds( _displayIndex, &rect))
    {
       fprintf( stderr, "%s\n", SDL_GetError());
-      return( MulleIntegerPointZero);
+      return( CGPixelPointZero);
    }
 
-   return( MulleIntegerPointMake( rect.x, rect.y));
+   return( CGPixelPointMake( rect.x, rect.y));
 }
 
 

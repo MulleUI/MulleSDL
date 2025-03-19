@@ -14,15 +14,18 @@
 #ifndef _mulle_sdl_include_h__
 #define _mulle_sdl_include_h__
 
-// You can tweak the following #include with these commands.
-// (Use C7B68498-4B21-46B0-B574-DFC3C5FAE353 instead of SDL2 if there are duplicate entries)
-//    remove #include:: `mulle-sde dependency mark SDL2 no-header`
-//    rename:              `mulle-sde dependency|library set SDL2 include whatever.h`
-//    reorder:             `mulle-sde dependency move SDL2 <up|down>`
-//    toggle #include:    `mulle-sde dependency mark SDL2 [no-]import`
-//    toggle public:       `mulle-sde dependency mark SDL2 [no-]public`
-//    toggle optional:     `mulle-sde dependency mark SDL2 [no-]require`
-//    remove for platform: `mulle-sde dependency mark SDL2 no-platform-<uname>`
+// To remove the following dependency (headers and library) completely:
+//   `mulle-sde dependency remove SDL2`
+// (Use C7B68498-4B21-46B0-B574-DFC3C5FAE353 instead of SDL2, if there are duplicate entries)
+//
+// You can tweak the following #include with these commands:
+//    remove #include: `mulle-sde dependency mark SDL2 no-header`
+//    rename              : `mulle-sde dependency|library set SDL2 include whatever.h`
+//    reorder             : `mulle-sde dependency move SDL2 <up|down>`
+//    toggle #include: `mulle-sde dependency mark SDL2 [no-]import`
+//    toggle public       : `mulle-sde dependency mark SDL2 [no-]public`
+//    toggle optional     : `mulle-sde dependency mark SDL2 [no-]require`
+//    remove for platform : `mulle-sde dependency mark SDL2 no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <SDL2/SDL.h>   // SDL2
 

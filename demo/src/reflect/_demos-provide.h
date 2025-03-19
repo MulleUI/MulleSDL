@@ -9,10 +9,11 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
-#ifndef demos_provide_h__
-#define demos_provide_h__
+#ifndef _demos__provide_h__
+#define _demos__provide_h__
 
 
+#include "demos-version.h"
 #include "linmath.h"
 
 

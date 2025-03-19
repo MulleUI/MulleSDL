@@ -95,8 +95,10 @@ static void   init_texture()
 // pretty much unchanged. The call signature with "window" and "now"
 // is different, but they aren't used
 //
-static void   display( SDLOSWindow *window)
+static UIWindowDisplayBits   display( id <UIOSWindow> window_in)
 {
+  //  SDLOSWindow            *gWindow = MULLE_OBJC_CLASS_CAST( SDLOSWindow, window_in);
+
    static GLint faces[][4] = {{4,5,6,7},
                               {1,2,6,5},
                               {0,1,5,4},
@@ -150,6 +152,8 @@ static void   display( SDLOSWindow *window)
       glEnd();
    }
    glFlush();
+
+   return( 0);
 }
 
 
@@ -211,7 +215,7 @@ static void   timerCallback( NSTimer *timer, id userInfo)
 // This is new.
 static void   receiveWindowEvents( SDLOSWindow *window, UIWindowEvent *event)
 {
-   struct MulleIntegerSize   size;
+   CGPixelSize   size;
 
    switch( [event windowEventType])
    {
@@ -279,7 +283,7 @@ int   main( int argc, char *argv[])
       [window setFrameRate:1 / 100.0];
 //    glutMainLoop();
    }
-   return( [app run]);
+   return( [app runApp]);
 }
 
 

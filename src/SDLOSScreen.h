@@ -68,12 +68,12 @@
 // this is thread safe
 - (mulle_relativetime_t) refreshRate;
 
-- (char *) os_name;
+- (char *) os_nameUTF8String;
 - (CGVector) os_contentScale;
 - (CGSize) os_physicalSize;
 - (CGFloat) os_dpi;
-- (struct MulleIntegerRect) os_canvas;
-- (struct MulleIntegerPoint) os_position;
+- (CGPixelRect) os_canvas;
+- (CGPixelPoint) os_position;
 
 - (BOOL) os_isPrimaryScreen;
 
