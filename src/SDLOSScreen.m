@@ -187,7 +187,7 @@
    }
 
    return( rect);
-}}
+}
 
 
 + (NSUInteger) numberOfScreens
@@ -316,8 +316,6 @@
    return( _displayIndex == 0);
 }
 
-@end
-
 - (char *) UTF8String
 {
    char   *s;
@@ -328,3 +326,6 @@
                            _nameUTF8String);
    return( s);
 }
+
+@end
+

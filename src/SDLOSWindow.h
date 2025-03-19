@@ -148,6 +148,9 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // In most cases the methods of this class can only be called from the
 // main thread
 //
+// MEMO: SDL windows do not appear on the screen where the mouse pointer is
+// like in GLFW but apparently always on screen 0.
+//
 @interface SDLOSWindow : NSObject < UIWindow, UIOSWindow>
 {
    void                     *_window;    // SDLwindow handle
@@ -160,6 +163,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 
    mulle_absolutetime_t     _lastSwapBuffersTimestamp;
    mulle_atomic_pointer_t   _needsRefresh;
+   mulle_atomic_pointer_t   _discardEventsMask;
 
    NSLock                   *_windowInfoLock;
    struct UIOSWindowInfo    _windowInfo;

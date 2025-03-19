@@ -20,8 +20,17 @@
 
 @end
 
-
 @implementation SDLOSWindow ( UIEvent)
+
+
+static inline int shouldDiscardEvent(SDLOSWindow *self, NSUInteger eventType)
+{
+   NSUInteger mask;
+
+   mask = (NSUInteger)_mulle_atomic_pointer_read(&self->_discardEventsMask);
+   return(mask & eventType);
+}
+
 
 
 void   SDLOSWindowEventDefaultCallback( SDLOSWindow *window, UIWindowEvent *event)
@@ -485,7 +494,7 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    // i think we are not doing "chorded" mouse clicks correctly here
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
-   if(shouldDiscardEvent(self, UIEventTypeTouches))
+   if( shouldDiscardEvent(self, UIEventTypeTouches))
    {
       UIOSWindowEventLogVerbose("discarded event");
       return;
@@ -542,7 +551,7 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    // turned out to be 200,200. So don't expect the mouse to provide all
    // possible integer coordinates for every pixel on the screen.
    //
-   if( self->_discardEventsMask & UIEventTypeMotion)
+   if( shouldDiscardEvent( self, UIEventTypeMotion))
       return;
 
    // TODO: wrap in autorelease pool ?
@@ -640,7 +649,7 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    SDL_GetMouseState( &x, &y);
    _UIInputStateInitWithSDLKeyboardEvent( &inputState, sdlEvent, CGPointMake( x, y));
 
-   if( self->_discardEventsMask & UIEventTypePresses)
+   if( shouldDiscardEvent( self, UIEventTypePresses))
       return;
 
    event = [[UIKeyboardEvent alloc] initWithInputState:&inputState
@@ -653,10 +662,3 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 
 @end
 
-static inline int shouldDiscardEvent(SDLOSWindow *self, NSUInteger eventType)
-{
-   NSUInteger mask;
-
-   mask = (NSUInteger)_mulle_atomic_pointer_read(&self->_discardEventsMask);
-   return(mask & eventType);
-}

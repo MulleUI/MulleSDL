@@ -11,6 +11,7 @@
 #import "import-private.h"
 
 #import "SDLOSScreen.h"
+#import "SDLOSGamepad.h"
 #import "SDLOSWindow+UIEvent.h"
 
 
@@ -181,6 +182,28 @@ static Uint32   emptyEventNumber;
    SDL_Event   sdlevent = { emptyEventNumber };
 
    SDL_PushEvent( &sdlevent);
+}
+
+
+- (void) os_pollGamepads
+{
+   id <UIGamepad>  gamepad;
+   int             i;
+   int             numJoysticks;
+
+   assert( [NSThread mulleIsMainThread]);
+
+   // SDL implementation for gamepad polling
+   numJoysticks = SDL_NumJoysticks();
+   for (i = 0; i < numJoysticks; i++)
+   {
+      // Use the existing SDLOSGamepad class to get the gamepad object
+      gamepad = [SDLOSGamepad gamepadAtOSIndex:i];
+      if (gamepad)
+      {
+         [gamepad os_pollGamepadInfo];
+      }
+   }
 }
 
 @end

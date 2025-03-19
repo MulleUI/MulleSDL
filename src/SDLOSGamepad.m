@@ -121,9 +121,9 @@
    osGuid = [self os_guidUTF8String];
    [self os_pollGamepadInfo];
 
-   if (![self.class isValidJoystickInfo:&_info
-                                 osName:osName
-                                 osGuid:osGuid])
+   if( ! [[self class] isValidJoystickInfo:&_info
+                                    osName:osName
+                                    osGuid:osGuid])
    {
       if (NSDebugEnabled)
       {
