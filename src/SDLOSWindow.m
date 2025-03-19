@@ -461,7 +461,8 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 {
    // keep render context locked. As the window/context will be unusuable
    // a deadlock seems preferable and easier to debug for misbehavers
-   [_contextLock tryLock]; // if already locked don't deadlock here
+   if( [_contextLock tryLock]) // if already locked don't deadlock here
+      _activeThread = [NSThread currentThread];
 
    [_sharingWindow autorelease];
    _sharingWindow = nil;
@@ -491,6 +492,17 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 - (NSInteger) shareID
 {
    return( _sharingWindow ? [_sharingWindow shareID] : _shareId);
+}
+
+
+- (NSThread *) activeThread
+{
+   return( _activeThread);
+}
+
+- (BOOL) isGraphicsContextActive
+{
+   return( _activeThread != nil);
 }
 
 
@@ -570,6 +582,24 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    return( (CGFloat) (1.0 / frameRate));
 }
 
+- (struct UIInputState) inputState
+{
+   return _inputState;
+}
+
+- (NSUInteger) discardEventsMask
+{
+   void   *mask;
+
+   mask = _mulle_atomic_pointer_read( &_discardEventsMask);
+   return( (NSUInteger) mask);
+}
+
+- (void) setDiscardEventsMask:(NSUInteger) mask
+{
+    _mulle_atomic_pointer_write( &_discardEventsMask, (void *) mask);
+}
+
 
 - (id <UIScreen>) screenOrPrimaryScreen:(BOOL) flag
 {
@@ -614,7 +644,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       return( NO);
 
    if( _haveGraphicsContext)
+   {
       SDL_GL_MakeCurrent( _window, _context);
+      _activeThread = [NSThread currentThread];
+   }
    return( YES);
 }
 
@@ -627,7 +660,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    [_contextLock lock];
    if( _haveGraphicsContext)
+   {
       SDL_GL_MakeCurrent( _window, _context);
+      _activeThread = [NSThread currentThread];
+   }
 }
 
 
@@ -637,7 +673,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    assert( _window);
 
    if( _haveGraphicsContext)
+   {
       SDL_GL_MakeCurrent( _window, NULL);
+      _activeThread = nil;
+   }
    [_contextLock unlock];
 }
 

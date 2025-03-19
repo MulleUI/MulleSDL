@@ -2,9 +2,8 @@
 // Copyright (c) 2021 Nat!, Mulle kybernetiK
 //
 #import "SDLOSWindow+UIEvent.h"
-
 #import "import-private.h"
-
+#import <MulleUIApplication/UIOSWindow+DebugPrivate.h>
 #define CALLBACK_DEBUG
 
 
@@ -61,13 +60,12 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 {
    id <UIScreen>   screen;
 
-// for tests we don't want to force +sharedInstance
-#ifdef DEBUG
-   if( ! UIApp)
-      MulleUILog( "UIApp is not available, as +sharedInstance hasn't been called.");
-#endif
-   screen                  = [UIApp screenForFrame:_windowInfo.base.frame
-                            primaryIfNoneMatches:YES];
+   if(!UIApp)
+      UIOSWindowLog("UIApp is not available, as +sharedInstance hasn't been called.");
+
+   screen = [UIApp screenForFrame:_windowInfo.base.frame
+             primaryIfNoneMatches:YES];
+
    _windowInfo.refreshRate = screen ? [screen refreshRate] : UIScreenAssumedRefreshRate;
 }
 
@@ -109,11 +107,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 {
    UIWindowEvent          *event;
    CGPixelPoint   position;
-
-#ifdef CALLBACK_DEBUG
-   MulleUILogThisMethod();
-#endif
-
+   UIOSWindowEventLog("");
    position = CGPixelPointMake( sdlEvent->data1, sdlEvent->data2);
 
 //   fprintf( stderr, "%p moved: x=%d y=%d\n", self, xpos, ypos);
@@ -128,37 +122,26 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
    _windowEventsCallback( self, event);
 }
 
-
 - (void) _windowResizeCallback:(SDL_WindowEvent *) sdlEvent
 {
-   UIWindowEvent         *event;
-   CGPixelSize   size;
+     UIWindowEvent         *event;
+     CGPixelSize   size;
 
-#if defined( CALLBACK_DEBUG) || defined( RESIZE_CALLBACK_DEBUG)
-    MulleUILog( "w=%d h=%d", sdlEvent->data1, sdlEvent->data2);
-#endif
+     UIOSWindowEventLog("w=%d h=%d", sdlEvent->data1, sdlEvent->data2);
 
-   size = CGPixelSizeMake( sdlEvent->data1, sdlEvent->data2);
+     size = CGPixelSizeMake(sdlEvent->data1, sdlEvent->data2);
 
-   // this assert can fail... it doesn't fail often but it can.
-   // reason being, because the window manager is resizing in another
-   // process
+     [_windowInfoLock lock];
+     {
+       _windowInfo.base.frame.size = CGSizeMakeWithIntegerSize(size);
+       [self _updateWindowRefreshRate];
+       _uninitializedFramebuffer = YES;  // Add this line
+     }
+     [_windowInfoLock unlock];
 
-   // assert( CGSizeEqualToSize( [self os_windowSize], CGSizeMakeWithIntegerSize( size)));
-   [_windowInfoLock lock];
-   {
-      _windowInfo.base.frame.size = CGSizeMakeWithIntegerSize( size);
-      [self _updateWindowRefreshRate];
-   }
-   [_windowInfoLock unlock];
-
-   event = [[[UIWindowResizeEvent alloc] initWithSize:size] autorelease];
-
-   // probably ?
-   _uninitializedFramebuffer = YES;
-   _windowEventsCallback( self, event);
+     event = [[[UIWindowResizeEvent alloc] initWithSize:size] autorelease];
+     _windowEventsCallback(self, event);
 }
-
 
 //
 //- (void) _windowFramebufferResizeCallback:(CGPixelSize) size
@@ -502,8 +485,11 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    // i think we are not doing "chorded" mouse clicks correctly here
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
-   if( self->_discardEventsMask & UIEventTypeTouches)
+   if(shouldDiscardEvent(self, UIEventTypeTouches))
+   {
+      UIOSWindowEventLogVerbose("discarded event");
       return;
+   }
 
    event = [[UIMouseButtonEvent alloc] initWithInputState:&inputState
                                                    button:button
@@ -586,34 +572,38 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    int                   x, y;
    struct UIInputState   inputState;
 
-#ifdef CALLBACK_DEBUG
-   MulleUILogThisMethod();
-#endif
+   UIOSWindowEventLog("");
 
-   offset = CGPointMake( sdlEvent->preciseX, sdlEvent->preciseY);
+   offset = CGPointMake(sdlEvent->preciseX, sdlEvent->preciseY);
 
    sensitivity = [self scrollWheelSensitivity];
-   if( sensitivity != 0.0)
+   if(sensitivity != 0.0)
    {
       offset.x *= sensitivity;
       offset.y *= sensitivity;
    }
 
-   if( sdlEvent->direction == SDL_MOUSEWHEEL_NORMAL)
-      scrollOffset = CGPointMake( offset.x, offset.y);
+   // Use isScrollWheelNatural if available, otherwise fall back to SDL direction
+   if([self respondsToSelector:@selector(isScrollWheelNatural)] && [self isScrollWheelNatural])
+      scrollOffset = CGPointMake(offset.x, offset.y);
+   else if(sdlEvent->direction == SDL_MOUSEWHEEL_NORMAL)
+      scrollOffset = CGPointMake(offset.x, offset.y);
    else
-      scrollOffset = CGPointMake( -offset.x, -offset.y);
+      scrollOffset = CGPointMake(-offset.x, -offset.y);
 
-   SDL_GetMouseState( &x, &y);
+   SDL_GetMouseState(&x, &y);
 
-   _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake( x, y));
+   _UIInputStateInitWithSDLMouseWheelEvent(&inputState, sdlEvent, CGPointMake(x, y));
 
-   if( self->_discardEventsMask & UIEventTypeScroll)
+   if(shouldDiscardEvent(self, UIEventTypeScroll))
+   {
+      UIOSWindowEventLogVerbose("discarded event");
       return;
+   }
 
    event = [[UIMouseScrollEvent alloc] initWithInputState:&inputState
                                              scrollOffset:scrollOffset];
-   _otherRetainedEventsCallback( self, event);
+   _otherRetainedEventsCallback(self, event);
 }
 
 
@@ -662,3 +652,11 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 }
 
 @end
+
+static inline int shouldDiscardEvent(SDLOSWindow *self, NSUInteger eventType)
+{
+   NSUInteger mask;
+
+   mask = (NSUInteger)_mulle_atomic_pointer_read(&self->_discardEventsMask);
+   return(mask & eventType);
+}

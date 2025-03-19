@@ -56,6 +56,7 @@ src/generic/include.h
 set( PUBLIC_HEADERS
 src/MulleObjCLoader+MulleSDL.h
 src/MulleSDL.h
+src/SDLOSGamepad.h
 src/SDLOSScreen.h
 src/SDLOSWindow+UIEvent.h
 src/SDLOSWindow.h

@@ -14,6 +14,7 @@
 
 
 #import "MulleObjCLoader+MulleSDL.h"
+#import "SDLOSGamepad.h"
 #import "SDLOSScreen.h"
 #import "SDLOSWindow+UIEvent.h"
 #import "SDLOSWindow.h"

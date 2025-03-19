@@ -165,6 +165,13 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
    struct UIOSWindowInfo    _windowInfo;
 
    BOOL                     _windowShouldClose;
+
+   @private
+   // _activeThread is not retained(!) if -haveGraphicsContext returns NO
+   // then this will always be nil
+   NSThread                 *_activeThread;
+
+   struct UIInputState      _inputState;
 }
 
 // NONE OF THESE PROPERTIES are thread safe, except those which are readonly
@@ -193,8 +200,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // view port is not setup and framebuffer is not cleared!
 @property( assign) UIOSWindowFrameCallback_t            frameCallback;
 
-@property( assign) NSUInteger                           discardEventsMask;
-@property( assign) CGFloat                              scrollWheelSensitivity;
+@property( dynamic, assign) NSUInteger                  discardEventsMask   MULLE_OBJC_THREADSAFE_PROPERTY;@property( assign) CGFloat                              scrollWheelSensitivity;
 @property( assign, getter=isScrollWheelNatural) BOOL    scrollWheelNatural;
 
 @property( assign, readonly) NSUInteger                 styleMask;
@@ -260,7 +266,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 //
 // This method can be called from any thread
 //
-- (void) getOSWindowInfo:(struct UIOSWindowInfo *) info;
+- (void) getOSWindowInfo:(struct UIOSWindowInfo *) info  MULLE_OBJC_THREADSAFE_METHOD;
 
 //
 // screen the windows is on (either fully or for the most part)
@@ -337,6 +343,11 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // been reached
 //
 - (mulle_relativetime_t) displayFrameIfNeeded:(mulle_absolutetime_t) now;
+
+@property( readonly) struct UIInputState                inputState;
+
+- (NSThread *) activeThread;
+- (BOOL) isGraphicsContextActive;
 
 @end
 

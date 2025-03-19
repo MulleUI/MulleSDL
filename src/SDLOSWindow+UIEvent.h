@@ -26,5 +26,4 @@
 
 @end
 
-
 void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent);

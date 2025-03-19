@@ -11,6 +11,7 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/SDLOSGamepad.m
 src/SDLOSScreen.m
 src/SDLOSWindow+UIEvent.m
 src/SDLOSWindow.m
