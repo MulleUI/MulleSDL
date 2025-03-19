@@ -54,8 +54,7 @@
 }
 
 // this is thread safe
-@property( readonly) char   *nameUTF8String;
-
+@property( readonly) char   *nameUTF8String MULLE_OBJC_THREADSAFE_METHOD;
 
 + (NSUInteger) numberOfScreens;
 + (id <UIScreen>) screenAtIndex:(NSUInteger) i;
@@ -63,10 +62,12 @@
 - (instancetype) initWithDisplayIndex:(NSUInteger) i;
 
 // this is thread safe
-- (void) getScreenInfo:(struct UIScreenInfo *) info;
+- (void) getScreenInfo:(struct UIScreenInfo *) info   MULLE_OBJC_THREADSAFE_METHOD;
 
 // this is thread safe
-- (mulle_relativetime_t) refreshRate;
+- (CGRect) frame                                MULLE_OBJC_THREADSAFE_METHOD;
+- (CGRect) canvas                               MULLE_OBJC_THREADSAFE_METHOD;
+- (mulle_relativetime_t) refreshRate            MULLE_OBJC_THREADSAFE_METHOD;
 
 - (char *) os_nameUTF8String;
 - (CGVector) os_contentScale;

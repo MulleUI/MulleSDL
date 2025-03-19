@@ -147,55 +147,47 @@
 
 - (void) getScreenInfo:(struct UIScreenInfo *) info
 {
-   [_infoLock lock];
+   NSLockingDo( _infoLock)
    {
       *info = _info;
    }
-   [_infoLock unlock];
 }
-
-
 
 - (mulle_relativetime_t) refreshRate
 {
    mulle_relativetime_t   refreshRate;
 
-   [_infoLock lock];
+   NSLockingDo( _infoLock)
    {
       refreshRate = _info.refreshRate;
    }
-   [_infoLock unlock];
 
    return( refreshRate);
 }
-
 
 - (CGRect) frame
 {
    CGRect   rect;
 
-   [_infoLock lock];
+   NSLockingDo( _infoLock)
    {
       rect = _info.frame;
    }
-   [_infoLock unlock];
 
    return( rect);
 }
-
 
 - (CGRect) canvas
 {
    CGRect   rect;
 
-   [_infoLock lock];
+   NSLockingDo( _infoLock)
    {
       rect = _info.canvas;
    }
-   [_infoLock unlock];
 
    return( rect);
-}
+}}
 
 
 + (NSUInteger) numberOfScreens
@@ -255,7 +247,7 @@
    if( SDL_GetDisplayDPI( _displayIndex, NULL, &hdpi, &vdpi))
    {
       fprintf( stderr, "SDL_GetDisplayDPI( %td): %s\n", _displayIndex, SDL_GetError());
-      return( -1.0);
+      return( 72.0);  // Return a default value instead of -1.0
    }
    return( hdpi < vdpi ? hdpi : vdpi);
 }
@@ -271,20 +263,19 @@
    if( SDL_GetDisplayDPI( _displayIndex, NULL, &hdpi, &vdpi))
    {
       fprintf( stderr, "SDL_GetDisplayDPI( %td): %s\n", _displayIndex, SDL_GetError());
-      return( CGSizeZero);
+      return( CGSizeMake(42.0, 23.6) );  // Default to 19" monitor size like GLFW
    }
 
    if( SDL_GetDisplayBounds( _displayIndex, &rect))
    {
       fprintf( stderr, "SDL_GetDisplayBounds( %td): %s\n", _displayIndex, SDL_GetError());
-      return( CGSizeZero);
+      return( CGSizeMake(42.0, 23.6) );  // Default to 19" monitor size like GLFW
    }
 
    // dpi = dots per inch, rect.w = pixels (dots)
    return( CGSizeMake( rect.w / hdpi * 2.54 / 100.0,
                        rect.h / vdpi * 2.54 / 100.0));
 }
-
 
 - (CGPixelRect) os_canvas
 {
@@ -326,3 +317,14 @@
 }
 
 @end
+
+- (char *) UTF8String
+{
+   char   *s;
+
+   s = MulleObjC_asprintf( "<%s %p \"%s\">",
+                           MulleObjCInstanceGetClassNameUTF8String( self),
+                           self,
+                           _nameUTF8String);
+   return( s);
+}
