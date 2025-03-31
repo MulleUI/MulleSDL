@@ -179,7 +179,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
    UIWindowEvent   *event;
 
 #if defined( CALLBACK_DEBUG) || defined( RESIZE_CALLBACK_DEBUG)
-   MulleUILogThisMethod();
+   MulleUILog("");
 #endif
 
    event = [[[UIWindowRefreshEvent alloc] init] autorelease];
@@ -194,7 +194,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
    UIWindowEvent   *event;
 
 #ifdef CALLBACK_DEBUG
-   MulleUILogThisMethod();
+   MulleUILog("");
 #endif
 
    _windowShouldClose = YES;
@@ -438,7 +438,7 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 //   UIEvent    *event;
 //
 //#ifdef CALLBACK_DEBUG
-//   MulleUILogThisMethod();
+//   MulleUILog("");
 //#endif
 //
 //   if( self->_discardEventsMask & UIEventTypeUnicode)
@@ -478,7 +478,7 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    struct UIInputState   inputState;
 
 #if defined( CALLBACK_DEBUG)
-   MulleUILogThisMethod();
+   MulleUILog("");
 #endif
 
    button = sdlEvent->button;
@@ -636,7 +636,7 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    struct UIInputState   inputState;
 
 #ifdef CALLBACK_DEBUG
-   MulleUILogThisMethod();
+   MulleUILog("");
 #endif
 
    key       = mapKeyCode( sdlEvent->keysym.sym);

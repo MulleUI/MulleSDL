@@ -35,8 +35,6 @@
   <component name="ChangeListManager">
     <list default="true" id="9c134868-5e87-4555-af5a-91551fff72b9" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/SDLOSWindow.h" beforeDir="false" afterPath="$PROJECT_DIR$/src/SDLOSWindow.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/UIApplication+SDL.m" beforeDir="false" afterPath="$PROJECT_DIR$/src/UIApplication+SDL.m" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -167,7 +165,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1742394192943</updated>
-      <workItem from="1742394194769" duration="1489000" />
+      <workItem from="1742394194769" duration="3413000" />
     </task>
     <servers />
   </component>

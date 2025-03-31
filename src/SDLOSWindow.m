@@ -95,38 +95,52 @@ static UIWindowDisplayBits   defaultFrameCallback( id <UIOSWindow> window_in)
 
 
 + (instancetype) windowWithFrame:(CGRect) frame
-                 titleUTF8String:(char *) title
-                       styleMask:(NSUInteger) styleMask
+                titleUTF8String:(char *) title
+                      styleMask:(NSUInteger) styleMask
 {
-   return( [[[self alloc] initWithFrame:frame
-                        titleUTF8String:title
-                              styleMask:styleMask] autorelease]);
+   SDLOSWindow *obj;
+
+   obj = [self alloc];
+   obj = [obj initWithFrame:frame
+              titleUTF8String:title
+                    styleMask:styleMask];
+   obj = [obj autorelease];
+   return(obj);
 }
 
-
 + (instancetype) windowWithFrame:(CGRect) frame
-                 titleUTF8String:(char *) title
-                       styleMask:(NSUInteger) styleMask
-                   graphicsHints:(SDLGraphicsHints) graphicsHints
+                titleUTF8String:(char *) title
+                      styleMask:(NSUInteger) styleMask
+                  graphicsHints:(SDLGraphicsHints) graphicsHints
 {
-   return( [[[self alloc] initWithFrame:frame
-                        titleUTF8String:title
-                              styleMask:styleMask
-                          graphicsHints:graphicsHints] autorelease]);
+   SDLOSWindow *obj;
+
+   obj = [self alloc];
+   obj = [obj initWithFrame:frame
+              titleUTF8String:title
+                    styleMask:styleMask
+                graphicsHints:graphicsHints];
+   obj = [obj autorelease];
+   return(obj);
 }
 
 // sharingWindow is retained. We will be able to share textures with it
 + (instancetype) windowWithFrame:(CGRect) frame
-                 titleUTF8String:(char *) title
-                       styleMask:(NSUInteger) styleMask
-                   graphicsHints:(SDLGraphicsHints) graphicsHints
-                   sharingWindow:(id <UIOSWindow>) sharingWindow
+                titleUTF8String:(char *) title
+                      styleMask:(NSUInteger) styleMask
+                  graphicsHints:(SDLGraphicsHints) graphicsHints
+                  sharingWindow:(id <UIOSWindow>) sharingWindow
 {
-   return( [[[self alloc] initWithFrame:frame
-                        titleUTF8String:title
-                              styleMask:styleMask
-                          graphicsHints:graphicsHints
-                          sharingWindow:sharingWindow] autorelease]);
+   SDLOSWindow *obj;
+
+   obj = [self alloc];
+   obj = [obj initWithFrame:frame
+              titleUTF8String:title
+                    styleMask:styleMask
+                graphicsHints:graphicsHints
+                sharingWindow:sharingWindow];
+   obj = [obj autorelease];
+   return(obj);
 }
 
 
@@ -498,11 +512,6 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 - (NSThread *) activeThread
 {
    return( _activeThread);
-}
-
-- (BOOL) isGraphicsContextActive
-{
-   return( _activeThread != nil);
 }
 
 
@@ -1167,17 +1176,6 @@ static struct
 - (void) writeOSWindowPropertyChangesIfNeeded
 {
    // SDLOS windows property changes immediately
-}
-
-
-- (char *) UTF8String
-{
-   char   *s;
-
-   s = MulleObjC_asprintf( "<%s %p>",
-                           MulleObjCInstanceGetClassNameUTF8String( self),
-                           self);
-   return( s);
 }
 
 @end

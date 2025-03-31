@@ -351,7 +351,6 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 @property( readonly) struct UIInputState                inputState;
 
 - (NSThread *) activeThread;
-- (BOOL) isGraphicsContextActive;
 
 @end
 
