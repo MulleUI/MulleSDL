@@ -122,7 +122,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 //   fprintf( stderr, "%p moved: x=%d y=%d\n", self, xpos, ypos);
    [_windowInfoLock lock];
    {
-      _windowInfo.base.frame.origin = CGPointMakeWithIntegerPoint( position);
+      _windowInfo.base.frame.origin = CGPointMakeWithPixelPoint( position);
       [self _updateWindowRefreshRate];
    }
    [_windowInfoLock unlock];
@@ -142,7 +142,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 
      [_windowInfoLock lock];
      {
-       _windowInfo.base.frame.size = CGSizeMakeWithIntegerSize(size);
+       _windowInfo.base.frame.size = CGSizeMakeWithPixelSize(size);
        [self _updateWindowRefreshRate];
        _uninitializedFramebuffer = YES;  // Add this line
      }
@@ -457,11 +457,11 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    state->locationInWindow  = locationInWindow;
    state->buttonStates      = 0;
    if( sdlEvent->state & SDL_BUTTON_LMASK)
-      state->buttonStates  |= 1L << UIEventMouseButtonLeft;
+      state->buttonStates  |= UIEventMouseButtonLeft;
    if( sdlEvent->state & SDL_BUTTON_RMASK)
-      state->buttonStates  |= 1L << UIEventMouseButtonRight;
+      state->buttonStates  |= UIEventMouseButtonRight;
    if( sdlEvent->state & SDL_BUTTON_MMASK)
-      state->buttonStates  |= 1L << UIEventMouseButtonMiddle;
+      state->buttonStates  |= UIEventMouseButtonMiddle;
 
    if( sdlEvent->state & SDL_BUTTON_X1MASK)
       state->buttonStates  |= 1L << SDL_BUTTON_X1;
@@ -477,9 +477,6 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    NSUInteger            button;
    struct UIInputState   inputState;
 
-#if defined( CALLBACK_DEBUG)
-   MulleUILog("");
-#endif
 
    button = sdlEvent->button;
 
@@ -490,11 +487,13 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    case SDL_BUTTON_RIGHT  : button = UIEventMouseButtonRight; break;
    }
 
+   UIOSWindowEventLog( "%td", button);
+
    // hmm ...
    // i think we are not doing "chorded" mouse clicks correctly here
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
-   if( shouldDiscardEvent(self, UIEventTypeTouches))
+   if( shouldDiscardEvent( self, UIEventTypeTouches))
    {
       UIOSWindowEventLogVerbose("discarded event");
       return;
@@ -511,24 +510,34 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 }
 
 
+static NSUInteger   mapMouseButtons( int sdlState)
+{
+   NSUInteger  buttonStates;
+
+   buttonStates = 0;
+
+   if( sdlState & SDL_BUTTON_LMASK)
+      buttonStates |= UIEventMouseButtonLeft;
+   if( sdlState & SDL_BUTTON_RMASK)
+      buttonStates |= UIEventMouseButtonRight;
+   if( sdlState & SDL_BUTTON_MMASK)
+      buttonStates |= UIEventMouseButtonMiddle;
+
+   if( sdlState & SDL_BUTTON_X1MASK)
+      buttonStates |= 0x8;
+   if( sdlState & SDL_BUTTON_X2MASK)
+      buttonStates |= 0x10;
+
+   return( state);
+}
+
+
 static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputState *state, 
                                                               SDL_MouseMotionEvent * sdlEvent,
                                                               CGPoint locationInWindow)
 {
    state->locationInWindow  = locationInWindow;
-   state->buttonStates      = 0;
-
-   if( sdlEvent->state & SDL_BUTTON_LMASK)
-      state->buttonStates |= 1L << UIEventMouseButtonLeft;
-   if( sdlEvent->state & SDL_BUTTON_RMASK)
-      state->buttonStates |= 1L << UIEventMouseButtonRight;
-   if( sdlEvent->state & SDL_BUTTON_MMASK)
-      state->buttonStates |= 1L << UIEventMouseButtonMiddle;
-
-   if( sdlEvent->state & SDL_BUTTON_X1MASK)
-      state->buttonStates |= 1L << SDL_BUTTON_X1;
-   if( sdlEvent->state & SDL_BUTTON_X2MASK)
-      state->buttonStates |= 1L << SDL_BUTTON_X2;
+   state->buttonStates      = mapMouseButtons( sdlEvent->buttonStates);
    state->keyModifiers      = os_modifierState(); 
 }
 
@@ -538,10 +547,7 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    UIEvent               *event;
    struct UIInputState   inputState;
 
-#if defined( CALLBACK_DEBUG) && defined( MOUSE_MOTION_CALLBACK_DEBUG)
-   mulle_fprintf( stderr, "%s %@ (%.1f, %.1f)\n", __PRETTY_FUNCTION__, self, pos.x, pos.y);
-#endif
-
+   UIOSWindowMouseMotionEventLog( "%d, %d", sdlEvent->x, sdlEvent->y);
    _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
    //
@@ -552,7 +558,10 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    // possible integer coordinates for every pixel on the screen.
    //
    if( shouldDiscardEvent( self, UIEventTypeMotion))
+   {
+      UIOSWindowMouseMotionEventLog( "discarded event");
       return;
+   }
 
    // TODO: wrap in autorelease pool ?
    //       + event don't leak if someone throws
@@ -564,10 +573,11 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
 
 static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState *state, 
                                                              SDL_MouseWheelEvent * sdlEvent,
-                                                             CGPoint locationInWindow)
+                                                             CGPoint locationInWindow,
+                                                             int sdlButtonStates)
 {
    state->locationInWindow  = locationInWindow;
-   state->buttonStates      = 0;
+   state->buttonStates      = mapMouseButtons( sdlButtonStates);
    state->keyModifiers      = os_modifierState(); 
 }
 
@@ -580,13 +590,14 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    CGFloat               sensitivity;
    int                   x, y;
    struct UIInputState   inputState;
+   int                   sdlButtonStates;
 
    UIOSWindowEventLog("");
 
    offset = CGPointMake(sdlEvent->preciseX, sdlEvent->preciseY);
 
    sensitivity = [self scrollWheelSensitivity];
-   if(sensitivity != 0.0)
+   if( sensitivity != 0.0)
    {
       offset.x *= sensitivity;
       offset.y *= sensitivity;
@@ -600,11 +611,11 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    else
       scrollOffset = CGPointMake(-offset.x, -offset.y);
 
-   SDL_GetMouseState(&x, &y);
+   sdlButtonStates = SDL_GetMouseState( &x, &y);
 
-   _UIInputStateInitWithSDLMouseWheelEvent(&inputState, sdlEvent, CGPointMake(x, y));
+   _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake(x, y), sdlButtonStates);
 
-   if(shouldDiscardEvent(self, UIEventTypeScroll))
+   if( shouldDiscardEvent(self, UIEventTypeScroll))
    {
       UIOSWindowEventLogVerbose("discarded event");
       return;
@@ -658,6 +669,24 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
                                                 action:action
                                              isARepeat:NO];
   _otherRetainedEventsCallback( self, event);
+}
+
+
+- (void) os_pollInputState:(struct UIInputState *) state
+{
+    int          x, y;
+    Uint32       sdlMouseButtons;
+    SDL_Keymod   sdlModifierState;
+
+    // Get mouse position
+    sdlMouseButtons           = SDL_GetMouseState(&x, &y);
+
+    state->locationInWindow.x = x;
+    state->locationInWindow.y = y;
+    state->buttonStates       = mapMouseButtons( sdlMouseButtons);
+
+    sdlModifierState          = SDL_GetModState();
+    state->keyModifiers       = mapModifierState( sdlModifierState);
 }
 
 @end

@@ -87,9 +87,9 @@
       }
       else
       {
-         _info.frame.origin  = CGPointMakeWithIntegerPoint( [self os_position]);
+         _info.frame.origin  = CGPointMakeWithPixelPoint( [self os_position]);
          _info.frame.size    = CGSizeMake( mode.w, mode.h);
-         _info.canvas        = CGRectMakeWithIntegerRect( [self os_canvas]);
+         _info.canvas        = CGRectMakeWithPixelRect( [self os_canvas]);
          _info.contentScale  = [self os_contentScale];
          _info.physicalSize  = [self os_physicalSize];
          _info.dpi           = [self os_dpi];

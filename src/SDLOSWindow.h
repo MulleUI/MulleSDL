@@ -173,7 +173,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
    @private
    // _activeThread is not retained(!) if -haveGraphicsContext returns NO
    // then this will always be nil
-   NSThread                 *_activeThread;
+   mulle_atomic_pointer_t   _atomicActiveThread;
 
    struct UIInputState      _inputState;
 }
@@ -224,6 +224,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // this just pertains to the window context, not the nvg context
 // which may be antialiasing as a fallback
 @property( readonly, getter=isAntiAliasing) BOOL        antiAliasing;
+@property( assign, readonly) struct UIInputState        inputState;
 
 
 + (instancetype) windowWithFrame:(CGRect) frame
@@ -348,7 +349,6 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 //
 - (mulle_relativetime_t) displayFrameIfNeeded:(mulle_absolutetime_t) now;
 
-@property( readonly) struct UIInputState                inputState;
 
 - (NSThread *) activeThread;
 

@@ -208,7 +208,6 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    BOOL         haveActivated;
    int          windowFlags;
 
-
    assert( [NSThread mulleIsMainThread]);
 
    // convenience for code that doesn't call [UIApplication sharedInstance]
@@ -412,17 +411,23 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    _backend                     = getWindowBackend( self);
    _frameCallback               = defaultFrameCallback;
    _haveGraphicsContext         = _context ? YES : NO;
-   // _inputState.locationInWindow = CGPointMake( -1.0, -1.0);
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
    _styleMask                   = styleMask;
    _uninitializedFramebuffer    = YES;
    _windowEventsCallback        = SDLOSWindowEventDefaultCallback;
 
+// get initial state for some demos
+   {
+       SDL_GetMouseState(&x, &y);
+       _inputState.locationInWindow.x = x;
+       _inputState.locationInWindow.y = y;
+   }
+
    assert( (SDLGraphicsHintsGetAPI( hints) == SDLOSWindowNoAPI && ! _haveGraphicsContext)
            || _haveGraphicsContext);
 
-   if( ! (styleMask & UIWindowStyleInvisible))
+   if( ! (styleMask & UIWindowStyleHidden))
       [self os_show];
 
 #ifdef DEBUG
@@ -476,7 +481,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    // keep render context locked. As the window/context will be unusuable
    // a deadlock seems preferable and easier to debug for misbehavers
    if( [_contextLock tryLock]) // if already locked don't deadlock here
-      _activeThread = [NSThread currentThread];
+      _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
 
    [_sharingWindow autorelease];
    _sharingWindow = nil;
@@ -511,7 +516,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
 - (NSThread *) activeThread
 {
-   return( _activeThread);
+   return( _mulle_atomic_pointer_read( &_atomicActiveThread));
 }
 
 
@@ -655,7 +660,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    if( _haveGraphicsContext)
    {
       SDL_GL_MakeCurrent( _window, _context);
-      _activeThread = [NSThread currentThread];
+      _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
    }
    return( YES);
 }
@@ -671,7 +676,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    if( _haveGraphicsContext)
    {
       SDL_GL_MakeCurrent( _window, _context);
-      _activeThread = [NSThread currentThread];
+      _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
    }
 }
 
@@ -684,7 +689,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    if( _haveGraphicsContext)
    {
       SDL_GL_MakeCurrent( _window, NULL);
-      _activeThread = nil;
+      _mulle_atomic_pointer_write( &_atomicActiveThread, NULL);
    }
    [_contextLock unlock];
 }
@@ -1173,7 +1178,8 @@ static struct
 }
 
 
-- (void) writeOSWindowPropertyChangesIfNeeded
+
+- (void) syncOSWindowPropertyChangesIfNeeded
 {
    // SDLOS windows property changes immediately
 }

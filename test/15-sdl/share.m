@@ -12,11 +12,11 @@ int   main( void)
    {
       window[ 0] = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0, 0, 128, 128)
                                       titleUTF8String:"Foo"
-                                            styleMask:UIWindowStyleBare|UIWindowStyleInvisible] autorelease];
+                                            styleMask:UIWindowStyleBare|UIWindowStyleHidden] autorelease];
 
       window[ 1] = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 128, 0, 128, 128)
                                       titleUTF8String:"Bar"
-                                            styleMask:UIWindowStyleBare|UIWindowStyleInvisible
+                                            styleMask:UIWindowStyleBare|UIWindowStyleHidden
                                         graphicsHints:0
                                         sharingWindow:window[ 0]] autorelease];
       if( ! window[ 1])

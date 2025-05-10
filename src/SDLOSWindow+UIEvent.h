@@ -24,6 +24,8 @@
 
 - (void) os_finalizeEvents;
 
+- (void) os_pollInputState:(struct UIInputState *) state;
+
 @end
 
 void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent);
