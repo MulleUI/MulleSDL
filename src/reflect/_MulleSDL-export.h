@@ -13,7 +13,7 @@
 #define _mulle_sd_l__export_h__
 
 
-#import "MulleObjCLoader+MulleSDL.h"
+#import "MulleObjCDeps+MulleSDL.h"
 #import "SDLOSGamepad.h"
 #import "SDLOSScreen.h"
 #import "SDLOSWindow+UIEvent.h"

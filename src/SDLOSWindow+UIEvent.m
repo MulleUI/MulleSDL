@@ -477,9 +477,7 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
    NSUInteger            button;
    struct UIInputState   inputState;
 
-
    button = sdlEvent->button;
-
    switch( sdlEvent->button)
    {
    case SDL_BUTTON_LEFT   : button = UIEventMouseButtonLeft; break;
@@ -528,7 +526,7 @@ static NSUInteger   mapMouseButtons( int sdlState)
    if( sdlState & SDL_BUTTON_X2MASK)
       buttonStates |= 0x10;
 
-   return( state);
+   return( buttonStates);
 }
 
 
@@ -537,7 +535,7 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
                                                               CGPoint locationInWindow)
 {
    state->locationInWindow  = locationInWindow;
-   state->buttonStates      = mapMouseButtons( sdlEvent->buttonStates);
+   state->buttonStates      = mapMouseButtons( sdlEvent->state);
    state->keyModifiers      = os_modifierState(); 
 }
 

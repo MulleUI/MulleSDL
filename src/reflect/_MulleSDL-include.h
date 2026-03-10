@@ -22,7 +22,7 @@
 //    remove #include: `mulle-sde dependency mark SDL2 no-header`
 //    rename              : `mulle-sde dependency|library set SDL2 include whatever.h`
 //    reorder             : `mulle-sde dependency move SDL2 <up|down>`
-//    toggle #include: `mulle-sde dependency mark SDL2 [no-]import`
+//    toggle objc         : `mulle-sde dependency mark SDL2 [no-]import`
 //    toggle public       : `mulle-sde dependency mark SDL2 [no-]public`
 //    toggle optional     : `mulle-sde dependency mark SDL2 [no-]require`
 //    remove for platform : `mulle-sde dependency mark SDL2 no-platform-<uname>`

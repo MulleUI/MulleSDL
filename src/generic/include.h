@@ -25,8 +25,16 @@
 
 #include "_MulleSDL-include.h"
 
-#ifndef MULLE_SDL_EXTERN_GLOBAL
-# define MULLE_SDL_EXTERN_GLOBAL  MULLE_C_EXTERN_GLOBAL
+#ifdef MULLE_SDL_BUILD
+# define MULLE_SDL_GLOBAL        MULLE_C_GLOBAL
+# define MULLE_SDL_GLOBAL_VAR    MULLE_C_GLOBAL_VAR
+#else
+# if defined( MULLE_SDL_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE_SDL_INCLUDE_STATIC))
+#  define MULLE_SDL_GLOBAL       MULLE_C_EXTERN_GLOBAL
+# else
+#  define MULLE_SDL_GLOBAL       extern
+# endif
+# define MULLE_SDL_GLOBAL_VAR
 #endif
 
 /* You can add some more include statements here */

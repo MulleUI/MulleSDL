@@ -54,7 +54,7 @@ src/generic/include.h
 # contents selected with patternfile ??-header--public-headers
 #
 set( PUBLIC_HEADERS
-src/MulleObjCLoader+MulleSDL.h
+src/MulleObjCDeps+MulleSDL.h
 src/MulleSDL.h
 src/SDLOSGamepad.h
 src/SDLOSScreen.h

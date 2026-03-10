@@ -22,5 +22,5 @@ src/UIApplication+SDL.m
 # contents selected with patternfile ??-source--stage2-sources
 #
 set( STAGE2_SOURCES
-src/MulleObjCLoader+MulleSDL.m
+src/MulleObjCDeps+MulleSDL.m
 )
