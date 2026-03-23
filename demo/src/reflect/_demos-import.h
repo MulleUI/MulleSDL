@@ -19,7 +19,7 @@
 //    remove #import      : `mulle-sde dependency mark MulleSDL no-header`
 //    rename              : `mulle-sde dependency|library set MulleSDL include whatever.h`
 //    reorder             : `mulle-sde dependency move MulleSDL <up|down>`
-//    toggle #import      : `mulle-sde dependency mark MulleSDL [no-]import`
+//    toggle objc         : `mulle-sde dependency mark MulleSDL [no-]import`
 //    toggle public       : `mulle-sde dependency mark MulleSDL [no-]public`
 //    toggle optional     : `mulle-sde dependency mark MulleSDL [no-]require`
 //    remove for platform : `mulle-sde dependency mark MulleSDL no-platform-<uname>`

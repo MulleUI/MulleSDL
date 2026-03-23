@@ -31,7 +31,7 @@
 {
    assert( [NSThread mulleIsMainThread]);
 
-   if( SDL_Init( SDL_INIT_VIDEO))
+   if( ! SDL_Init( SDL_INIT_VIDEO))
    {
       fprintf( stderr, "Couldn't get SDL initialized: \"%s\"\n", SDL_GetError());
       abort();
@@ -77,12 +77,12 @@
 
    switch( shape)
    {
-   default                       : sdlShape = SDL_SYSTEM_CURSOR_ARROW; break;
-   case UICursorTextInput        : sdlShape = SDL_SYSTEM_CURSOR_IBEAM; break;
-   case UICursorDrag             : sdlShape = SDL_SYSTEM_CURSOR_HAND; break;
-   case UICursorHorizontalResize : sdlShape = SDL_SYSTEM_CURSOR_SIZEWE; break;
-   case UICursorVerticalResize   : sdlShape = SDL_SYSTEM_CURSOR_SIZENS; break;
-   case UICursorDiagonalResize   : sdlShape = SDL_SYSTEM_CURSOR_SIZENWSE; break;
+   default                       : sdlShape = SDL_SYSTEM_CURSOR_DEFAULT; break;
+   case UICursorTextInput        : sdlShape = SDL_SYSTEM_CURSOR_TEXT; break;
+   case UICursorDrag             : sdlShape = SDL_SYSTEM_CURSOR_POINTER; break;
+   case UICursorHorizontalResize : sdlShape = SDL_SYSTEM_CURSOR_EW_RESIZE; break;
+   case UICursorVerticalResize   : sdlShape = SDL_SYSTEM_CURSOR_NS_RESIZE; break;
+   case UICursorDiagonalResize   : sdlShape = SDL_SYSTEM_CURSOR_NWSE_RESIZE; break;
    }
 
    return( SDL_CreateSystemCursor( sdlShape));
@@ -93,13 +93,13 @@
 {
    assert( [NSThread mulleIsMainThread]);
 
-   SDL_FreeCursor( cursor);
+   SDL_DestroyCursor( cursor);
 }
 
 
 static void   UIEventDispatchAllPendingSDLEvents()
 {
-   int          rval;
+   bool         rval;
    SDL_Event    events[ 8];
    int          i;
 
@@ -108,8 +108,8 @@ static void   UIEventDispatchAllPendingSDLEvents()
       rval = SDL_PeepEvents( events,
                              sizeof( events) / sizeof( events[ 0]),
                              SDL_GETEVENT,
-                             SDL_FIRSTEVENT,
-                             SDL_LASTEVENT);
+                             SDL_EVENT_FIRST,
+                             SDL_EVENT_LAST);
       if( ! rval)
          return;
       for( i = 0; i < rval; i++)
@@ -125,7 +125,7 @@ static void   UIEventDispatchAllPendingSDLEvents()
 - (void) os_waitEventsWithTimeout:(mulle_relativetime_t) timeout
 {
    SDL_Event   event;
-   int         rval;
+   bool        rval;
 
    assert( [NSThread mulleIsMainThread]);
 
@@ -155,12 +155,12 @@ static void   UIEventDispatchAllPendingSDLEvents()
 - (void) os_pollEvents
 {
    SDL_Event   event;
-   int         rval;
+   bool        rval;
 
    assert( [NSThread mulleIsMainThread]);
 
    rval = SDL_PollEvent( &event);
-   if( rval == 0)
+   if( ! rval)
       return;
 
    UIEventDispatchSDLEvent( &event);
@@ -189,13 +189,16 @@ static Uint32   emptyEventNumber;
 {
    id <UIGamepad>  gamepad;
    int             i;
-   int             numJoysticks;
 
    assert( [NSThread mulleIsMainThread]);
 
    // SDL implementation for gamepad polling
-   numJoysticks = SDL_NumJoysticks();
-   for (i = 0; i < numJoysticks; i++)
+   int count;
+   SDL_JoystickID *joysticks = SDL_GetJoysticks(&count);
+   if (!joysticks)
+      return;
+
+   for (i = 0; i < count; i++)
    {
       // Use the existing SDLOSGamepad class to get the gamepad object
       gamepad = [SDLOSGamepad gamepadAtOSIndex:i];
@@ -204,6 +207,7 @@ static Uint32   emptyEventNumber;
          [gamepad os_pollGamepadInfo];
       }
    }
+   SDL_free(joysticks);
 }
 
 @end

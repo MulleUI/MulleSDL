@@ -7,6 +7,10 @@
 
 #import "SDLOSWindow+UIEvent.h"
 
+#ifdef MULLE_CG_BACKEND_D3D11
+# define SDLOSWindowD3D11API  4
+#endif
+
 
 
 @interface SDLOSWindow( UIEventFuture)
@@ -160,6 +164,11 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    int   flags;
    int   profile;
 
+#ifdef MULLE_CG_BACKEND_D3D11
+   if( window->_d3d11Device)
+      return( UIGraphicsBackendDirectX11);
+#endif
+
    if( window->_haveGraphicsContext)
    {
       SDL_GL_GetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, &major);
@@ -241,10 +250,13 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    // On Apple's OS X you must set the NSHighResolutionCapable Info.plist
    // property to YES, otherwise you will not receive a High DPI OpenGL canvas.
 
-   windowFlags = SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI;
+   windowFlags = SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
 
    if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)  // 1 == NO context!
-      windowFlags |= SDL_WINDOW_OPENGL;
+#ifdef MULLE_CG_BACKEND_D3D11
+      if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowD3D11API)
+#endif
+         windowFlags |= SDL_WINDOW_OPENGL;
    if( styleMask & UIWindowStyleBare)
       windowFlags |= SDL_WINDOW_BORDERLESS;
    if( styleMask & UIWindowStyleFloating)
@@ -360,12 +372,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    // supposedly SDL_GL_SetAttribute must be set begore SDL_CreateWindow
    //
-   _window = SDL_CreateWindow( title ? title : "",
-                               x,
-                               y,
-                               (int) frame.size.width,
-                               (int) frame.size.height,
-                               windowFlags);
+   _window = SDL_CreateWindow( title ? title : "", (int) frame.size.width, (int) frame.size.height, windowFlags);
    if( ! _window)
    {
       fprintf( stderr, "SDL_CreateWindow failed \"%s\"\n", SDL_GetError());
@@ -373,44 +380,70 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       return( nil);
    }
 
+   // Set window position after creation in SDL3
+   if( x != SDL_WINDOWPOS_UNDEFINED && x != SDL_WINDOWPOS_CENTERED)
+      SDL_SetWindowPosition( _window, x, y);
+
    /*
     * Now create the context
     */
    if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)  // 1 == NO context!
    {
-      _context = SDL_GL_CreateContext( _window);
-
-      if( haveActivated)
-         [sharingWindow os_deactivateGraphicsContext];
-
-      if( ! _context)
+#ifdef MULLE_CG_BACKEND_D3D11
+      if( SDLGraphicsHintsGetAPI( hints) == SDLOSWindowD3D11API)
       {
-         fprintf( stderr, "SDL_GL_CreateContext failed \"%s\"\n", SDL_GetError());
-         [self release];
-         return( nil);
+         _renderer = SDL_CreateRenderer( _window, "direct3d11");
+         if( ! _renderer)
+         {
+            fprintf( stderr, "SDL_CreateRenderer(direct3d11) failed \"%s\"\n", SDL_GetError());
+            [self release];
+            return( nil);
+         }
+         SDL_PropertiesID props = SDL_GetRendererProperties( _renderer);
+         _d3d11Device = SDL_GetPointerProperty( props, SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, NULL);
+         fprintf( stderr, "window %p created (D3D11 device %p)\n", _window, _d3d11Device);
       }
-
-      _sharingWindow = (SDLOSWindow *) [sharingWindow retain];
-      if( ! _sharingWindow)
-         _shareId = (NSInteger) _mulle_atomic_pointer_increment( &Self.shareIds) + 1;
-
-      if( _sharingWindow)
-         fprintf( stderr, "window %p (sharing with %p) created\n", _window, _sharingWindow);
       else
-         fprintf( stderr, "window %p created\n", _window);
+#endif
+      {
+         _context = SDL_GL_CreateContext( _window);
+
+         if( haveActivated)
+            [sharingWindow os_deactivateGraphicsContext];
+
+         if( ! _context)
+         {
+            fprintf( stderr, "SDL_GL_CreateContext failed \"%s\"\n", SDL_GetError());
+            [self release];
+            return( nil);
+         }
+
+         _sharingWindow = (SDLOSWindow *) [sharingWindow retain];
+         if( ! _sharingWindow)
+            _shareId = (NSInteger) _mulle_atomic_pointer_increment( &Self.shareIds) + 1;
+
+         if( _sharingWindow)
+            fprintf( stderr, "window %p (sharing with %p) created\n", _window, _sharingWindow);
+         else
+            fprintf( stderr, "window %p created\n", _window);
+      }
    }
 
    // this is basically the "rendezvous" point where nanoVG latches unto
    // its also the receiver for OpenGL calls. That's why we need a window
    // to draw stuff
    //
-   SDL_SetWindowData( _window, "UIOSWindow", self);
+   SDL_SetPointerProperty(SDL_GetWindowProperties(_window), "UIOSWindow", self);
 
    _mulle_atomic_pointer_nonatomic_write( &_needsRefresh, (void *) 1);
 
    _backend                     = getWindowBackend( self);
    _frameCallback               = defaultFrameCallback;
-   _haveGraphicsContext         = _context ? YES : NO;
+   _haveGraphicsContext         = (_context
+#ifdef MULLE_CG_BACKEND_D3D11
+                                   || _d3d11Device
+#endif
+                                  ) ? YES : NO;
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
    _styleMask                   = styleMask;
@@ -419,9 +452,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
 // get initial state for some demos
    {
-       SDL_GetMouseState(&x, &y);
-       _inputState.locationInWindow.x = x;
-       _inputState.locationInWindow.y = y;
+       float mx, my;
+       SDL_GetMouseState(&mx, &my);
+       _inputState.locationInWindow.x = mx;
+       _inputState.locationInWindow.y = my;
    }
 
    assert( (SDLGraphicsHintsGetAPI( hints) == SDLOSWindowNoAPI && ! _haveGraphicsContext)
@@ -740,6 +774,16 @@ struct os_context_info
 };
 
 
+- (void *) backendDevicePointer
+{
+#ifdef MULLE_CG_BACKEND_D3D11
+   return( _d3d11Device);
+#else
+   return( NULL);
+#endif
+}
+
+
 - (char *) os_contextInfoUTF8String
 {
    struct os_context_info   info;
@@ -802,7 +846,6 @@ static struct
    char          *inv_value;
 } attribute_map[] =
 {
-   { SDL_WINDOW_SHOWN,            "visible",     "invisible" },
    { SDL_WINDOW_RESIZABLE,        "resizable",   "fixed"     },
    { SDL_WINDOW_BORDERLESS,       "bare",        "decorated" },
 };
@@ -813,7 +856,7 @@ static struct
    char           *values[ 5];
    unsigned int   i;
    char           *s;
-   NSUInteger     flags;
+   Uint64         flags;
    int            v;
    BOOL           haveActivated;
    float          opacity;
@@ -822,12 +865,14 @@ static struct
 
    flags = SDL_GetWindowFlags( _window);
 
-   for( i = 0; i < 3; i++)
+   for( i = 0; i < 2; i++)
       values[ i] = (flags & attribute_map[ i].key)
                      ? attribute_map[ i].value
                      : attribute_map[ i].inv_value;
 
-   SDL_GetWindowOpacity( _window, &opacity);
+   values[ 2] = SDL_GetWindowFlags(_window) & SDL_WINDOW_HIDDEN ? "invisible" : "visible";
+   
+   opacity = SDL_GetWindowOpacity( _window);
    values[ 3] = opacity < 1.00 ? "transparent" : "opaque";
 
    v = 0;
@@ -868,7 +913,7 @@ static struct
    if( _haveGraphicsContext)
    {
       // https://github.com/glfw/glfw/issues/2109
-      if( (SDL_GetWindowFlags( _window) & (SDL_WINDOW_SHOWN|SDL_WINDOW_HIDDEN)) == SDL_WINDOW_SHOWN)
+      if( ! (SDL_GetWindowFlags( _window) & SDL_WINDOW_HIDDEN))
       {
          SDL_GL_SwapWindow( _window);
          _lastSwapBuffersTimestamp = mulle_absolutetime_now();
@@ -899,9 +944,8 @@ static struct
    // can be called from any thread
    assert( _window);
 
-   event.window.type      = SDL_WINDOWEVENT;
+   event.type             = SDL_EVENT_WINDOW_CLOSE_REQUESTED;
    event.window.windowID  = SDL_GetWindowID( _window);
-   event.window.event     = SDL_WINDOWEVENT_CLOSE;
 
    SDL_PushEvent( &event);
 }
@@ -1037,7 +1081,7 @@ static struct
    assert( [NSThread mulleIsMainThread]);
    assert( _window);
 
-   SDL_GL_GetDrawableSize( _window, &w, &h);  // just to be sure...
+   SDL_GetWindowSizeInPixels( _window, &w, &h);
    return( CGPixelSizeMake( w, h));
 }
 
@@ -1173,6 +1217,7 @@ static struct
 
 - (void) eventHandlingWithFrameRate:(mulle_relativetime_t) frameRate
 {
+   MULLE_C_UNUSED( frameRate);
    // SDLOS windows handles events immediately
    // with the above callbacks
 }
@@ -1182,6 +1227,37 @@ static struct
 - (void) syncOSWindowPropertyChangesIfNeeded
 {
    // SDLOS windows property changes immediately
+}
+
+
+- (void) os_initEvents
+{
+   [self os_initWindowEvents];
+   [self os_initInputEvents];
+}
+
+
+- (void) os_finalizeEvents
+{
+   [self os_finalizeInputEvents];
+   [self os_finalizeWindowEvents];
+}
+
+
+- (void) os_pollInputState:(struct UIInputState *) state
+{
+   float        x, y;
+   Uint32       sdlMouseButtons;
+   SDL_Keymod   sdlModifierState;
+
+   sdlMouseButtons           = SDL_GetMouseState( &x, &y);
+
+   state->locationInWindow.x = x;
+   state->locationInWindow.y = y;
+   state->buttonStates       = mapMouseButtons( sdlMouseButtons);
+
+   sdlModifierState          = SDL_GetModState();
+   state->keyModifiers       = mapModifierState( sdlModifierState);
 }
 
 @end

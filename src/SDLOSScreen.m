@@ -80,13 +80,15 @@
 
    [_infoLock lock];
    {
-      if( SDL_GetCurrentDisplayMode( _displayIndex, &mode))
+      const SDL_DisplayMode *modePtr = SDL_GetCurrentDisplayMode( _displayIndex);
+      if( ! modePtr)
       {
          // screen seems to be gone (?)
          memset( &_info, 0, sizeof( _info));
       }
       else
       {
+         mode = *modePtr;
          _info.frame.origin  = CGPointMakeWithPixelPoint( [self os_position]);
          _info.frame.size    = CGSizeMake( mode.w, mode.h);
          _info.canvas        = CGRectMakeWithPixelRect( [self os_canvas]);
@@ -192,29 +194,41 @@
 
 + (NSUInteger) numberOfScreens
 {
-   int   n;
+   int count;
+   SDL_DisplayID *displays;
 
    assert( [NSThread mulleIsMainThread]);
 
-   n = SDL_GetNumVideoDisplays();
-   if( ! n)
+   displays = SDL_GetDisplays(&count);
+   if (displays)
+      SDL_free(displays);
+   if( ! count)
       fprintf( stderr, "%s\n", SDL_GetError());
-   return( n);
+   return( count);
 }
 
 
 + (id <UIScreen>) screenAtIndex:(NSUInteger) i
 {
-   int            n;
+   int            count;
+   SDL_DisplayID  *displays;
+   SDL_DisplayID  displayID;
    id <UIScreen>  screen;
 
    assert( [NSThread mulleIsMainThread]);
 
-   n = SDL_GetNumVideoDisplays();
-   if( i >= n)
+   displays = SDL_GetDisplays(&count);
+   if( ! displays || i >= count)
+   {
+      if (displays)
+         SDL_free(displays);
       return( nil);
+   }
 
-   screen = [[[SDLOSScreen alloc] initWithDisplayIndex:i] autorelease];
+   displayID = displays[i];
+   SDL_free(displays);
+
+   screen = [[[SDLOSScreen alloc] initWithDisplayIndex:displayID] autorelease];
 
    return( screen);
 }
@@ -242,39 +256,19 @@
 
 - (CGFloat) os_dpi
 {
-   float   hdpi, vdpi;
-
-   if( SDL_GetDisplayDPI( _displayIndex, NULL, &hdpi, &vdpi))
-   {
-      fprintf( stderr, "SDL_GetDisplayDPI( %td): %s\n", _displayIndex, SDL_GetError());
-      return( 72.0);  // Return a default value instead of -1.0
-   }
-   return( hdpi < vdpi ? hdpi : vdpi);
+   // SDL_GetDisplayDPI has been removed in SDL3 as it was unreliable
+   // Use SDL_GetWindowDisplayScale() * 96 for approximate DPI
+   // For now, return a reasonable default
+   return( 96.0);
 }
 
 
 - (CGSize) os_physicalSize
 {
-   float       hdpi, vdpi;
-   SDL_Rect    rect;
-
-   assert( [NSThread mulleIsMainThread]);
-
-   if( SDL_GetDisplayDPI( _displayIndex, NULL, &hdpi, &vdpi))
-   {
-      fprintf( stderr, "SDL_GetDisplayDPI( %td): %s\n", _displayIndex, SDL_GetError());
-      return( CGSizeMake(42.0, 23.6) );  // Default to 19" monitor size like GLFW
-   }
-
-   if( SDL_GetDisplayBounds( _displayIndex, &rect))
-   {
-      fprintf( stderr, "SDL_GetDisplayBounds( %td): %s\n", _displayIndex, SDL_GetError());
-      return( CGSizeMake(42.0, 23.6) );  // Default to 19" monitor size like GLFW
-   }
-
-   // dpi = dots per inch, rect.w = pixels (dots)
-   return( CGSizeMake( rect.w / hdpi * 2.54 / 100.0,
-                       rect.h / vdpi * 2.54 / 100.0));
+   // SDL_GetDisplayDPI has been removed in SDL3
+   // Physical size calculation is no longer directly supported
+   // Return zero size to indicate unavailable
+   return( CGSizeZero);
 }
 
 - (CGPixelRect) os_canvas

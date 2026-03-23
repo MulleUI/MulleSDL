@@ -95,19 +95,19 @@
    _deviceIndex = deviceIndex;
 
    // Check if this is a game controller
-   if (SDL_IsGameController(deviceIndex))
+   if (SDL_IsGamepad(deviceIndex))
    {
-      _controller = SDL_GameControllerOpen(deviceIndex);
+      _controller = SDL_OpenGamepad(deviceIndex);
       if (!_controller)
       {
          fprintf(stderr, "Failed to open game controller: %s\n", SDL_GetError());
          [self release];
          return (nil);
       }
-      _joystick = SDL_GameControllerGetJoystick(_controller);
+      _joystick = SDL_GetGamepadJoystick(_controller);
    } else
    {
-      _joystick = SDL_JoystickOpen(deviceIndex);
+      _joystick = SDL_OpenJoystick(deviceIndex);
       if (!_joystick)
       {
          fprintf(stderr, "Failed to open joystick: %s\n", SDL_GetError());
@@ -131,9 +131,9 @@
       }
 
       if (_controller)
-         SDL_GameControllerClose(_controller);
+         SDL_CloseGamepad(_controller);
       else if (_joystick)
-         SDL_JoystickClose(_joystick);
+         SDL_CloseJoystick(_joystick);
 
       [self release];
       return (nil);
@@ -160,9 +160,9 @@
    MulleObjCObjectSetDuplicatedUTF8String(self, &_nameUTF8String, NULL);
 
    if (_controller)
-      SDL_GameControllerClose(_controller);
+      SDL_CloseGamepad(_controller);
    else if (_joystick)
-      SDL_JoystickClose(_joystick);
+      SDL_CloseJoystick(_joystick);
 
    [_infoLock release];
    [super dealloc];  // call at end
@@ -202,45 +202,45 @@ sdlHat)
       if (_controller)
       {
          // Update controller state
-         SDL_GameControllerUpdate();
+         SDL_UpdateGamepads();
 
          // Map buttons from SDL to our format
-         _info.buttons[UIGamepadButtonA]           = SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_A);
-         _info.buttons[UIGamepadButtonB]           = SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_B);
-         _info.buttons[UIGamepadButtonX]           = SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_X);
-         _info.buttons[UIGamepadButtonY]           = SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_Y);
-         _info.buttons[UIGamepadButtonLeftBumper]  = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
-         _info.buttons[UIGamepadButtonRightBumper] = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
-         _info.buttons[UIGamepadButtonBack]        = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_BACK);
-         _info.buttons[UIGamepadButtonStart]       = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_START);
-         _info.buttons[UIGamepadButtonGuide]       = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_GUIDE);
-         _info.buttons[UIGamepadButtonLeftThumb]   = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_LEFTSTICK);
-         _info.buttons[UIGamepadButtonRightThumb]  = SDL_GameControllerGetButton(_controller,
-                                                                                 SDL_CONTROLLER_BUTTON_RIGHTSTICK);
+         _info.buttons[UIGamepadButtonA]           = SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_SOUTH);
+         _info.buttons[UIGamepadButtonB]           = SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_EAST);
+         _info.buttons[UIGamepadButtonX]           = SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_WEST);
+         _info.buttons[UIGamepadButtonY]           = SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_NORTH);
+         _info.buttons[UIGamepadButtonLeftBumper]  = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+         _info.buttons[UIGamepadButtonRightBumper] = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
+         _info.buttons[UIGamepadButtonBack]        = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_BACK);
+         _info.buttons[UIGamepadButtonStart]       = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_START);
+         _info.buttons[UIGamepadButtonGuide]       = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_GUIDE);
+         _info.buttons[UIGamepadButtonLeftThumb]   = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_LEFT_STICK);
+         _info.buttons[UIGamepadButtonRightThumb]  = SDL_GetGamepadButton(_controller,
+                                                                                 SDL_GAMEPAD_BUTTON_RIGHT_STICK);
 
          // Map axes
-         _info.axes[0] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_LEFTX) / 32767.0f;
-         _info.axes[1] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_LEFTY) / 32767.0f;
-         _info.axes[2] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_RIGHTX) / 32767.0f;
-         _info.axes[3] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_RIGHTY) / 32767.0f;
-         _info.axes[4] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT) / 32767.0f;
-         _info.axes[5] = SDL_GameControllerGetAxis(_controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) / 32767.0f;
+         _info.axes[0] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;
+         _info.axes[1] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
+         _info.axes[2] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_RIGHTX) / 32767.0f;
+         _info.axes[3] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_RIGHTY) / 32767.0f;
+         _info.axes[4] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) / 32767.0f;
+         _info.axes[5] = SDL_GetGamepadAxis(_controller, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) / 32767.0f;
 
          // Create D-pad from buttons
-         _info.sticks[0] = (SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_DPAD_UP) ? CADirectionUp : 0)
+         _info.sticks[0] = (SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_DPAD_UP) ? CADirectionUp : 0)
                            |
-                           (SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_DPAD_DOWN) ? CADirectionDown
+                           (SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_DPAD_DOWN) ? CADirectionDown
                                                                                                       : 0)
                            |
-                           (SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_DPAD_LEFT) ? CADirectionLeft
+                           (SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_DPAD_LEFT) ? CADirectionLeft
                                                                                                       : 0)
-                           | (SDL_GameControllerGetButton(_controller, SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
+                           | (SDL_GetGamepadButton(_controller, SDL_GAMEPAD_BUTTON_DPAD_RIGHT)
                               ? CADirectionRight : 0);
 
          _info.numberOfButtons = 14;
@@ -251,30 +251,30 @@ sdlHat)
       else if (_joystick)
       {
          // Update joystick state
-         SDL_JoystickUpdate();
+         SDL_UpdateJoysticks();
 
          // Get button states
-         int numButtons = SDL_JoystickNumButtons(_joystick);
+         int numButtons = SDL_GetNumJoystickButtons(_joystick);
          if (numButtons > UIGamepadInfoMaxButtons)
             numButtons = UIGamepadInfoMaxButtons;
 
          for (int i = 0; i < numButtons; i++)
-            _info.buttons[i] = SDL_JoystickGetButton(_joystick, i);
+            _info.buttons[i] = SDL_GetJoystickButton(_joystick, i);
 
          // Get hat states (digital sticks)
-         int numHats = SDL_JoystickNumHats(_joystick);
+         int numHats = SDL_GetNumJoystickHats(_joystick);
          if (numHats > UIGamepadInfoMaxSticks)
             numHats = UIGamepadInfoMaxSticks;
 
          for (int i = 0; i < numHats; i++)
-            _info.sticks[i] = CADirectionMakeWithSDLHatDirection(SDL_JoystickGetHat(_joystick, i));
+            _info.sticks[i] = CADirectionMakeWithSDLHatDirection(SDL_GetJoystickHat(_joystick, i));
 
          // Get axis states
-         int numAxes = SDL_JoystickNumAxes(_joystick);
+         int numAxes = SDL_GetNumJoystickAxes(_joystick);
          if (numAxes > UIGamepadInfoMaxAxes)
             numAxes = UIGamepadInfoMaxAxes;
          for (int i = 0; i < numAxes; i++)
-            _info.axes[i] = SDL_JoystickGetAxis(_joystick, i) / 32767.0f;
+            _info.axes[i] = SDL_GetJoystickAxis(_joystick, i) / 32767.0f;
 
          _info.numberOfButtons = numButtons;
          _info.numberOfSticks  = numHats;
@@ -294,10 +294,13 @@ sdlHat)
 
 + (NSUInteger)numberOfGamepads {
    int n;
+   SDL_JoystickID *joysticks;
 
    assert([NSThread mulleIsMainThread]);
 
-   n = SDL_NumJoysticks();
+   joysticks = SDL_GetJoysticks(&n);
+   if (joysticks)
+      SDL_free(joysticks);
    return (n);
 }
 
@@ -305,12 +308,21 @@ sdlHat)
 + (id <UIGamepad>)gamepadAtOSIndex:(NSUInteger)i {
    id <UIGamepad> gamepad;
    int            deviceIndex;
+   int            count;
+   SDL_JoystickID *joysticks;
 
    assert([NSThread mulleIsMainThread]);
 
-   deviceIndex = (int) i;
-   if (deviceIndex < 0 || deviceIndex >= SDL_NumJoysticks())
+   joysticks = SDL_GetJoysticks(&count);
+   if (!joysticks || i >= count)
+   {
+      if (joysticks)
+         SDL_free(joysticks);
       return (nil);
+   }
+
+   deviceIndex = joysticks[i];
+   SDL_free(joysticks);
 
    // Create a new gamepad instance
    gamepad = [[[SDLOSGamepad alloc] initWithOSGamepad:(void *) (intptr_t) deviceIndex] autorelease];
@@ -320,7 +332,12 @@ sdlHat)
 
 
 + (NSRange)osIndexRange {
-   int count = SDL_NumJoysticks();
+   int count;
+   SDL_JoystickID *joysticks;
+
+   joysticks = SDL_GetJoysticks(&count);
+   if (joysticks)
+      SDL_free(joysticks);
    return (NSRangeMake(0, count));
 }
 
@@ -395,9 +412,9 @@ sdlHat)
    assert([NSThread mulleIsMainThread]);
 
    if (_controller)
-      return ((char *) SDL_GameControllerName(_controller));
+      return ((char *) SDL_GetGamepadName(_controller));
    else if (_joystick)
-      return ((char *) SDL_JoystickName(_joystick));
+      return ((char *) SDL_GetJoystickName(_joystick));
 
    return (NULL);
 }
@@ -410,8 +427,8 @@ sdlHat)
 
    if (_joystick)
    {
-      SDL_JoystickGUID guid = SDL_JoystickGetGUID(_joystick);
-      SDL_JoystickGetGUIDString(guid, guidStr, sizeof(guidStr));
+      SDL_GUID guid = SDL_GetJoystickGUID(_joystick);
+      SDL_GUIDToString(guid, guidStr, sizeof(guidStr));
       return (guidStr);
    }
 

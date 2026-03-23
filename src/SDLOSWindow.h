@@ -49,7 +49,8 @@ typedef NS_ENUM( NSUInteger, SDLGraphicsHints)
    SDL_GL3_CONTEXT     = SDLGraphicsHintsMake( 0, 0, 3, 0, 3, 0),
    SDL_GL3_2_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 3, 0, 3, 2),
    SDL_GLES2_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 2, 0, 2, 0),
-   SDL_GLES3_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 2, 0, 3, 0)
+   SDL_GLES3_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 2, 0, 3, 0),
+   SDL_D3D11_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 4, 0, 11, 0)   // api=4 means D3D11
 };
 
 
@@ -155,6 +156,10 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 {
    void                     *_window;    // SDLwindow handle
    void                     *_context;   // SDL_GLContext
+#ifdef MULLE_CG_BACKEND_D3D11
+   void                     *_renderer;  // SDL_Renderer (D3D11)
+   void                     *_d3d11Device;
+#endif
 
    NSLock                   *_contextLock;
 
@@ -331,6 +336,8 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // query function to check what context we got
 - (char *) os_contextInfoUTF8String;
 - (char *) os_windowInfoUTF8String;
+
+- (void *) backendDevicePointer;
 
 - (void) os_setTitleUTF8String:(char *) s   MULLE_UI_MAIN_THREAD_ONLY;
 

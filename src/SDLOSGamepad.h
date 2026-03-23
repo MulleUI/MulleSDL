@@ -49,7 +49,7 @@
 @interface SDLOSGamepad : NSObject < UIGamepad>
 {
    SDL_Joystick           *_joystick;  // SDL joystick handle
-   SDL_GameController     *_controller; // SDL gamecontroller handle (if available)
+   SDL_Gamepad            *_controller; // SDL gamepad handle (if available)
    int                    _deviceIndex; // SDL device index
 // if we copy all the values into the local area, we can then access this
 // information from non-mainthread threads

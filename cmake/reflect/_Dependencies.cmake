@@ -124,107 +124,99 @@ endif()
 
 
 #
-# Generated from sourcetree: C7B68498-4B21-46B0-B574-DFC3C5FAE353;SDL2;no-all-load,no-import;SDL2,SDL2d
-# Disable with : `mulle-sourcetree mark SDL2 no-link`
-# Disable for this platform: `mulle-sourcetree mark SDL2 no-cmake-platform-${MULLE_UNAME}`
-# Disable for a sdk: `mulle-sourcetree mark SDL2 no-cmake-sdk-<name>`
+# Generated from sourcetree: 41AC5138-A1BE-4D4D-BAB6-BD687BEF556C;SDL;no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;SDL3,SDL3d
+# Disable with : `mulle-sourcetree mark SDL no-link`
+# Disable for this platform: `mulle-sourcetree mark SDL no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark SDL no-cmake-sdk-<name>`
 #
 if( COLLECT_DEPENDENCY_LIBRARIES_AS_NAMES)
-   list( APPEND DEPENDENCY_LIBRARIES "SDL2")
+   list( APPEND DEPENDENCY_LIBRARIES "SDL3")
 else()
-   if( NOT SDL2_LIBRARY)
-      find_library( SDL2_LIBRARY NAMES
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         SDL2
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         SDL2d
+   if( NOT SDL_LIBRARY)
+      find_library( SDL_LIBRARY NAMES
+         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${MULLE_PREFERRED_LIBRARY_SUFFIX}
+         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${MULLE_FALLBACK_LIBRARY_SUFFIX}
+         SDL3
+         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+         ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${MULLE_PREFERRED_LIBRARY_SUFFIX}
+         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+         ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${MULLE_FALLBACK_LIBRARY_SUFFIX}
+         SDL3d
          NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
       )
-      if( NOT SDL2_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
-         find_library( SDL2_LIBRARY NAMES
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            SDL2
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${MULLE_PREFERRED_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${MULLE_FALLBACK_LIBRARY_SUFFIX}
-            SDL2d
+      if( NOT SDL_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+         find_library( SDL_LIBRARY NAMES
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            SDL3
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${MULLE_PREFERRED_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            ${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${MULLE_FALLBACK_LIBRARY_SUFFIX}
+            SDL3d
          )
       endif()
-      message( STATUS "SDL2_LIBRARY is ${SDL2_LIBRARY}")
+      message( STATUS "SDL_LIBRARY is ${SDL_LIBRARY}")
       #
       # The order looks ascending, but due to the way this file is read
       # it ends up being descending, which is what we need.
       #
-      if( SDL2_LIBRARY)
+      if( SDL_LIBRARY)
          #
-         # Add SDL2_LIBRARY to DEPENDENCY_LIBRARIES list.
-         # Disable with: `mulle-sourcetree mark SDL2 no-cmake-add`
+         # Add SDL_LIBRARY to DEPENDENCY_LIBRARIES list.
+         # Disable with: `mulle-sourcetree mark SDL no-cmake-add`
          #
-         list( APPEND DEPENDENCY_LIBRARIES ${SDL2_LIBRARY})
+         list( APPEND DEPENDENCY_LIBRARIES ${SDL_LIBRARY})
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-         # Disable with: `mulle-sourcetree mark SDL2 no-cmake-inherit`
+         # Disable with: `mulle-sourcetree mark SDL no-cmake-inherit`
          #
          # temporarily expand CMAKE_MODULE_PATH
-         get_filename_component( _TMP_SDL2_ROOT "${SDL2_LIBRARY}" DIRECTORY)
-         get_filename_component( _TMP_SDL2_ROOT "${_TMP_SDL2_ROOT}" DIRECTORY)
+         get_filename_component( _TMP_SDL_ROOT "${SDL_LIBRARY}" DIRECTORY)
+         get_filename_component( _TMP_SDL_ROOT "${_TMP_SDL_ROOT}" DIRECTORY)
          #
          #
          # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
-         # Disable with: `mulle-sourcetree mark SDL2 no-cmake-dependency`
+         # Disable with: `mulle-sourcetree mark SDL no-cmake-dependency`
          #
-         foreach( _TMP_SDL2_NAME "SDL2" "SDL2d")
-            set( _TMP_SDL2_DIR "${_TMP_SDL2_ROOT}/include/${_TMP_SDL2_NAME}/cmake")
+         foreach( _TMP_SDL_NAME "SDL3" "SDL3d")
+            set( _TMP_SDL_DIR "${_TMP_SDL_ROOT}/include/${_TMP_SDL_NAME}/cmake")
             # use explicit path to avoid "surprises"
-            if( IS_DIRECTORY "${_TMP_SDL2_DIR}")
-               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_SDL2_DIR}")
-               # we only want top level INHERIT_OBJC_DEPS, so disable them
-               if( NOT NO_INHERIT_OBJC_DEPS)
-                  set( NO_INHERIT_OBJC_DEPS OFF)
-               endif()
-               list( APPEND _TMP_INHERIT_OBJC_DEPS ${NO_INHERIT_OBJC_DEPS})
-               set( NO_INHERIT_OBJC_DEPS ON)
+            if( IS_DIRECTORY "${_TMP_SDL_DIR}")
+               list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_SDL_DIR}")
                #
-               include( "${_TMP_SDL2_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
+               include( "${_TMP_SDL_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
                #
-               list( GET _TMP_INHERIT_OBJC_DEPS -1 NO_INHERIT_OBJC_DEPS)
-               list( REMOVE_AT _TMP_INHERIT_OBJC_DEPS -1)
-               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_SDL2_DIR}")
+               list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_SDL_DIR}")
                #
-               unset( SDL2_DEFINITIONS)
-               unset( SDL2_RENDEZVOUS_GLOBALS)
-               include( "${_TMP_SDL2_DIR}/Definitions.cmake" OPTIONAL)
-               list( APPEND INHERITED_DEFINITIONS ${SDL2_DEFINITIONS})
-               include( "${_TMP_SDL2_DIR}/Definitions.cmake" OPTIONAL)
-               list( APPEND RENDEZVOUS_GLOBALS ${SDL2_RENDEZVOUS_GLOBALS})
+               unset( SDL_DEFINITIONS)
+               unset( SDL_RENDEZVOUS_GLOBALS)
+               include( "${_TMP_SDL_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND INHERITED_DEFINITIONS ${SDL_DEFINITIONS})
+               include( "${_TMP_SDL_DIR}/Definitions.cmake" OPTIONAL)
+               list( APPEND RENDEZVOUS_GLOBALS ${SDL_RENDEZVOUS_GLOBALS})
                break()
             else()
-               message( STATUS "${_TMP_SDL2_DIR} not found")
+               message( STATUS "${_TMP_SDL_DIR} not found")
             endif()
          endforeach()
       else()
-         # Disable with: `mulle-sourcetree mark SDL2 no-require-link`
-         message( SEND_ERROR "SDL2_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2${MULLE_FALLBACK_LIBRARY_SUFFIX}
-SDL2
-${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_PREFERRED_LIBRARY_PREFIX}SDL2d${MULLE_PREFERRED_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-${MULLE_FALLBACK_LIBRARY_PREFIX}SDL2d${MULLE_FALLBACK_LIBRARY_SUFFIX}
-SDL2d")
+         # Disable with: `mulle-sourcetree mark SDL no-require-link`
+         message( SEND_ERROR "SDL_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3${MULLE_FALLBACK_LIBRARY_SUFFIX}
+SDL3
+${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_PREFERRED_LIBRARY_PREFIX}SDL3d${MULLE_PREFERRED_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+${MULLE_FALLBACK_LIBRARY_PREFIX}SDL3d${MULLE_FALLBACK_LIBRARY_SUFFIX}
+SDL3d")
       endif()
    endif()
 endif()

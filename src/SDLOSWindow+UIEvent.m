@@ -298,40 +298,12 @@ static NSUInteger  mapKeyCode( NSUInteger key)
 }
 
 
-static NSUInteger   mapModifierState( NSUInteger sdlModifiers)
-{
-   NSUInteger   modifiers;
-
-   modifiers = 0;
-   if( sdlModifiers & KMOD_SHIFT)
-      modifiers |= UIEventKeyModifierShift;
-   if( sdlModifiers & KMOD_CTRL)
-      modifiers |= UIEventKeyModifierControl;
-   if( sdlModifiers & KMOD_ALT)
-      modifiers |= UIEventKeyModifierAlt;
-   if( sdlModifiers & KMOD_GUI)
-      modifiers |= UIEventKeyModifierSuper;
-   return( modifiers);
-}
-
 static NSUInteger   os_modifierState()
 {
    SDL_Keymod   sdlModifiers;
 
    sdlModifiers = SDL_GetModState();
    return( mapModifierState( sdlModifiers));
-}
-
-
-static void  UIEventDispatchSDLWindowEvent( SDL_WindowEvent *sdlEvent, SDLOSWindow *sdlOSWindow)
-{
-   switch( sdlEvent->event)
-   {
-   case SDL_WINDOWEVENT_MOVED   : [sdlOSWindow _windowMoveCallback:sdlEvent]; break;
-   case SDL_WINDOWEVENT_RESIZED : [sdlOSWindow _windowResizeCallback:sdlEvent]; break;
-   case SDL_WINDOWEVENT_EXPOSED : [sdlOSWindow _windowRefreshCallback]; break;
-   case SDL_WINDOWEVENT_CLOSE   : [sdlOSWindow _windowCloseCallback]; break;
-   }
 }
 
 
@@ -343,7 +315,7 @@ static SDLOSWindow   *getWindowFromID( NSUInteger windowID)
    // the windowID we are getting has to be mapped to the SDL window
    sdlWindow   = SDL_GetWindowFromID( windowID);
    // NULL window will return NULL
-   sdlOSWindow = SDL_GetWindowData( sdlWindow, "UIOSWindow");
+   sdlOSWindow = SDL_GetPointerProperty(SDL_GetWindowProperties(sdlWindow), "UIOSWindow", NULL);
 
    if( ! sdlOSWindow)
    {
@@ -359,36 +331,49 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 
    assert( [NSThread mulleIsMainThread]);
 
-   // MEMO: unfortunately not ever event has a windowID and sometimes
-   //       the windowID is at a different offset (though not in the events
-   //       we do for now)
+   // SDL3 has moved window events to top level
    switch( sdlEvent->type)
    {
-   case SDL_MOUSEBUTTONUP   :
-   case SDL_MOUSEBUTTONDOWN :
+   case SDL_EVENT_MOUSE_BUTTON_UP   :
+   case SDL_EVENT_MOUSE_BUTTON_DOWN :
       sdlOSWindow = getWindowFromID( sdlEvent->button.windowID);
       [sdlOSWindow _mouseButtonCallback:&sdlEvent->button];
       return;
 
-   case SDL_MOUSEMOTION     :
+   case SDL_EVENT_MOUSE_MOTION     :
       sdlOSWindow = getWindowFromID( sdlEvent->motion.windowID);
       [sdlOSWindow _mouseMotionCallback:&sdlEvent->motion];
       return;
 
-   case SDL_MOUSEWHEEL      :
+   case SDL_EVENT_MOUSE_WHEEL      :
       sdlOSWindow = getWindowFromID( sdlEvent->wheel.windowID);
       [sdlOSWindow _mouseScrollCallback:&sdlEvent->wheel];
       return;
 
-   case SDL_KEYDOWN         :
-   case SDL_KEYUP           :
+   case SDL_EVENT_KEY_DOWN         :
+   case SDL_EVENT_KEY_UP           :
       sdlOSWindow = getWindowFromID( sdlEvent->key.windowID);
       [sdlOSWindow _keyCallback:&sdlEvent->key];
       return;
 
-   case SDL_WINDOWEVENT     :
+   case SDL_EVENT_WINDOW_MOVED   :
       sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
-      UIEventDispatchSDLWindowEvent( &sdlEvent->window, sdlOSWindow);
+      [sdlOSWindow _windowMoveCallback:&sdlEvent->window];
+      return;
+
+   case SDL_EVENT_WINDOW_RESIZED :
+      sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
+      [sdlOSWindow _windowResizeCallback:&sdlEvent->window];
+      return;
+
+   case SDL_EVENT_WINDOW_EXPOSED :
+      sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
+      [sdlOSWindow _windowRefreshCallback];
+      return;
+
+   case SDL_EVENT_WINDOW_CLOSE_REQUESTED   :
+      sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
+      [sdlOSWindow _windowCloseCallback];
       return;
    }
 
@@ -417,19 +402,6 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 
 
 
-- (void) os_initEvents
-{
-   [self os_initWindowEvents];
-   [self os_initInputEvents];
-}
-
-
-- (void) os_finalizeEvents
-{
-   [self os_finalizeInputEvents];
-   [self os_finalizeWindowEvents];
-}
-
 
 
 //// dunno
@@ -454,19 +426,11 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
                                                               SDL_MouseButtonEvent * sdlEvent,
                                                               CGPoint locationInWindow)
 {
+   Uint32 mouseState;
+   
    state->locationInWindow  = locationInWindow;
-   state->buttonStates      = 0;
-   if( sdlEvent->state & SDL_BUTTON_LMASK)
-      state->buttonStates  |= UIEventMouseButtonLeft;
-   if( sdlEvent->state & SDL_BUTTON_RMASK)
-      state->buttonStates  |= UIEventMouseButtonRight;
-   if( sdlEvent->state & SDL_BUTTON_MMASK)
-      state->buttonStates  |= UIEventMouseButtonMiddle;
-
-   if( sdlEvent->state & SDL_BUTTON_X1MASK)
-      state->buttonStates  |= 1L << SDL_BUTTON_X1;
-   if( sdlEvent->state & SDL_BUTTON_X2MASK)
-      state->buttonStates  |= 1L << SDL_BUTTON_X2;
+   mouseState = SDL_GetMouseState(NULL, NULL);
+   state->buttonStates      = mapMouseButtons(mouseState);
    state->keyModifiers      = os_modifierState(); 
 }
 
@@ -499,34 +463,12 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 
    event = [[UIMouseButtonEvent alloc] initWithInputState:&inputState
                                                    button:button
-                                                   action:sdlEvent->type == SDL_MOUSEBUTTONDOWN
+                                                   action:sdlEvent->type == SDL_EVENT_MOUSE_BUTTON_DOWN
                                                                   ? UIEventButtonActionDown
                                                                   : UIEventButtonActionUp];
   _otherRetainedEventsCallback( self, event);
 
    // [self dump];
-}
-
-
-static NSUInteger   mapMouseButtons( int sdlState)
-{
-   NSUInteger  buttonStates;
-
-   buttonStates = 0;
-
-   if( sdlState & SDL_BUTTON_LMASK)
-      buttonStates |= UIEventMouseButtonLeft;
-   if( sdlState & SDL_BUTTON_RMASK)
-      buttonStates |= UIEventMouseButtonRight;
-   if( sdlState & SDL_BUTTON_MMASK)
-      buttonStates |= UIEventMouseButtonMiddle;
-
-   if( sdlState & SDL_BUTTON_X1MASK)
-      buttonStates |= 0x8;
-   if( sdlState & SDL_BUTTON_X2MASK)
-      buttonStates |= 0x10;
-
-   return( buttonStates);
 }
 
 
@@ -586,13 +528,13 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    CGPoint               offset;
    CGPoint               scrollOffset;
    CGFloat               sensitivity;
-   int                   x, y;
+   float                 x, y;
    struct UIInputState   inputState;
-   int                   sdlButtonStates;
+   Uint32                sdlButtonStates;
 
    UIOSWindowEventLog("");
 
-   offset = CGPointMake(sdlEvent->preciseX, sdlEvent->preciseY);
+   offset = CGPointMake(sdlEvent->x, sdlEvent->y);
 
    sensitivity = [self scrollWheelSensitivity];
    if( sensitivity != 0.0)
@@ -631,14 +573,14 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 {
    state->locationInWindow  = locationInWindow;
    state->buttonStates      = 0;
-   state->keyModifiers      = mapModifierState( sdlEvent->keysym.mod); 
+   state->keyModifiers      = mapModifierState( sdlEvent->mod); 
 }
 
 
 - (void) _keyCallback:(SDL_KeyboardEvent *) sdlEvent
 {
    UIEvent               *event;
-   int                   x, y;
+   float                 x, y;
    NSUInteger            key;
    NSUInteger            scanCode;
    NSUInteger            action;
@@ -648,9 +590,9 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    MulleUILog("");
 #endif
 
-   key       = mapKeyCode( sdlEvent->keysym.sym);
-   scanCode  = mapScanCode( sdlEvent->keysym.scancode);
-   action    = sdlEvent->state == SDL_RELEASED
+   key       = mapKeyCode( sdlEvent->key);
+   scanCode  = mapScanCode( sdlEvent->scancode);
+   action    = ! sdlEvent->down
                   ? UIEventButtonActionUp
                   : (sdlEvent->repeat ? UIEventButtonActionRepeat
                                       : UIEventButtonActionDown);
@@ -667,24 +609,6 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
                                                 action:action
                                              isARepeat:NO];
   _otherRetainedEventsCallback( self, event);
-}
-
-
-- (void) os_pollInputState:(struct UIInputState *) state
-{
-    int          x, y;
-    Uint32       sdlMouseButtons;
-    SDL_Keymod   sdlModifierState;
-
-    // Get mouse position
-    sdlMouseButtons           = SDL_GetMouseState(&x, &y);
-
-    state->locationInWindow.x = x;
-    state->locationInWindow.y = y;
-    state->buttonStates       = mapMouseButtons( sdlMouseButtons);
-
-    sdlModifierState          = SDL_GetModState();
-    state->keyModifiers       = mapModifierState( sdlModifierState);
 }
 
 @end

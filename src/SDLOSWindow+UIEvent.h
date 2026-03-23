@@ -14,18 +14,52 @@
 
 @interface SDLOSWindow( UIEvent)
 
-// convenience for os_initWindowEvents and os_initInputEvents
-- (void) os_initEvents;
-
 - (void) os_initWindowEvents;
 - (void) os_initInputEvents;
+- (void) os_finalizeWindowEvents;
+- (void) os_finalizeInputEvents;
 
 - (void) updateWindowInfo;
-
-- (void) os_finalizeEvents;
-
-- (void) os_pollInputState:(struct UIInputState *) state;
 
 @end
 
 void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent);
+
+
+static inline NSUInteger   mapModifierState( NSUInteger sdlModifiers)
+{
+   NSUInteger   modifiers;
+
+   modifiers = 0;
+   if( sdlModifiers & SDL_KMOD_SHIFT)
+      modifiers |= UIEventKeyModifierShift;
+   if( sdlModifiers & SDL_KMOD_CTRL)
+      modifiers |= UIEventKeyModifierControl;
+   if( sdlModifiers & SDL_KMOD_ALT)
+      modifiers |= UIEventKeyModifierAlt;
+   if( sdlModifiers & SDL_KMOD_GUI)
+      modifiers |= UIEventKeyModifierSuper;
+   return( modifiers);
+}
+
+
+static inline NSUInteger   mapMouseButtons( int sdlState)
+{
+   NSUInteger  buttonStates;
+
+   buttonStates = 0;
+
+   if( sdlState & SDL_BUTTON_MASK(SDL_BUTTON_LEFT))
+      buttonStates |= UIEventMouseButtonLeft;
+   if( sdlState & SDL_BUTTON_MASK(SDL_BUTTON_RIGHT))
+      buttonStates |= UIEventMouseButtonRight;
+   if( sdlState & SDL_BUTTON_MASK(SDL_BUTTON_MIDDLE))
+      buttonStates |= UIEventMouseButtonMiddle;
+
+   if( sdlState & SDL_BUTTON_MASK(SDL_BUTTON_X1))
+      buttonStates |= 0x8;
+   if( sdlState & SDL_BUTTON_MASK(SDL_BUTTON_X2))
+      buttonStates |= 0x10;
+
+   return( buttonStates);
+}
