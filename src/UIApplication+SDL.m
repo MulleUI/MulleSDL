@@ -1,13 +1,6 @@
 //
 // Copyright (c) 2020 Nat!, Mulle kybernetiK
 //
-#ifdef __has_include
-# if __has_include( "UIApplication.h")
-#  import "UIApplication.h"
-# endif
-#endif
-
-
 #import "import-private.h"
 
 #import "SDLOSScreen.h"

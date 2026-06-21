@@ -42,14 +42,17 @@ static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
 
 static UIWindowDisplayBits   renderFrame( SDLOSWindow *window)
 {
-#if HINTS != SDL_NO_CONTEXT
-   CGPixelSize   framebufferSize;
+   CGPixelSize        framebufferSize;
+   SDLGraphicsHints   noContext;
 
-   framebufferSize = [window os_framebufferSize];
-   glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
-   glClearColor( 0.3f, 1.0f, 0.5f, 1.0f);
-   glClear( GL_COLOR_BUFFER_BIT);
-#endif
+   noContext = SDL_NO_CONTEXT;
+   if( HINTS.api != noContext.api)
+   {
+      framebufferSize = [window os_framebufferSize];
+      glViewport( 0, 0, framebufferSize.width, framebufferSize.height);
+      glClearColor( 0.3f, 1.0f, 0.5f, 1.0f);
+      glClear( GL_COLOR_BUFFER_BIT);
+   }
    return( 0);
 }
 
@@ -118,4 +121,3 @@ int   main( int argc, char *argv[])
 //                 "▀╦,       M ╙▌  ▀       `█W▐▌       wæQ▄▀╙
 //                     ╙▀W╥,╓╣   ╙█║        ╫M  █    ,╓▄╝╙`
 //                          ╙╙▀%▄▄▄▌,≤▄_▄≡,▐▓▓▄▄#ª▀"`
-

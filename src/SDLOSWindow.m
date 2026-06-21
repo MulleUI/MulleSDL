@@ -13,7 +13,7 @@
 
 
 
-@interface SDLOSWindow( UIEventFuture)
+@interface SDLOSWindow( UIEventFuture) < MulleObjCFuture>
 
 - (void) _windowFramebufferResizeCallback:(CGPixelSize) size;
 
@@ -40,7 +40,7 @@ static struct
 {
    mulle_atomic_pointer_t   shareIds;
    NSUInteger               _debuggingFlags;
-} Self;
+} ClassStatic;
 
 
 
@@ -58,13 +58,13 @@ static struct
    if( ! s)
       s = getenv( "UIDebuggingFlags");
    if( s)
-      Self._debuggingFlags = strtol( s, NULL, 0);
+      ClassStatic._debuggingFlags = strtol( s, NULL, 0);
 }
 
 
 + (void) setDebuggingFlags:(NSUInteger) flag   MULLE_OBJC_THREADSAFE_METHOD
 {
-   Self._debuggingFlags = flag;
+   ClassStatic._debuggingFlags = flag;
 }
 
 
@@ -78,7 +78,7 @@ static struct
 // as we don't know, if we even use OpenGL here
 static UIWindowDisplayBits   defaultFrameCallback( id <UIOSWindow> window_in)
 {
-   fprintf( stderr, "The SDL window needs a frameCallback.\n"
+   mulle_fprintf( stderr, "The SDL window needs a frameCallback.\n"
 "Typically you can use something like this with OpenGL:\n"
 "   static UIWindowDisplayBits  frameCallback( id <UIOSWindow> window_in)\n"
 "   {\n"
@@ -211,6 +211,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    int          profile;
    int          major;
    int          minor;
+   int          sharedFlags;
+   int          sharedMajor;
+   int          sharedMinor;
+   int          sharedProfile;
    int          x;
    int          y;
    int          contextFlags;
@@ -234,7 +238,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 #ifdef SDL_OS_WINDOW_DEBUGGING_FLAGS
    _debuggingFlags = SDL_OS_WINDOW_DEBUGGING_FLAGS;
 #else
-   _debuggingFlags = Self._debuggingFlags;
+   _debuggingFlags = ClassStatic._debuggingFlags;
 #endif
 
    // TODO: create windows invisible always, but make visible after first
@@ -246,6 +250,27 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    if( ! styleMask)
       styleMask = SDLOSWindowStyleMaskDefault;
+
+   if( SDLGraphicsHintsGetAPI( hints) != SDLOSWindowNoAPI)
+      switch( SDLGraphicsHintsGetAPILibrary( hints))
+      {
+      case 0 :
+      case 1 :
+         break;
+
+      case 2 :
+      case 3 :
+         mulle_fprintf( stderr, "error: SDL backend does not support explicit context creation API selection (requested lib=%d)\n",
+                        SDLGraphicsHintsGetAPILibrary( hints));
+         [self release];
+         return( nil);
+
+      default :
+         mulle_fprintf( stderr, "error: unsupported context creation API selector lib=%d\n",
+                        SDLGraphicsHintsGetAPILibrary( hints));
+         [self release];
+         return( nil);
+      }
 
    // On Apple's OS X you must set the NSHighResolutionCapable Info.plist
    // property to YES, otherwise you will not receive a High DPI OpenGL canvas.
@@ -317,6 +342,45 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       {
          haveActivated = [sharingWindow os_tryActivateGraphicsContext];
          SDL_GL_SetAttribute( SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
+         if( haveActivated)
+         {
+            sharedMajor   = 0;
+            sharedMinor   = 0;
+            sharedFlags   = 0;
+            sharedProfile = 0;
+
+            SDL_GL_GetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, &sharedMajor);
+            SDL_GL_GetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, &sharedMinor);
+            SDL_GL_GetAttribute( SDL_GL_CONTEXT_FLAGS, &sharedFlags);
+            SDL_GL_GetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, &sharedProfile);
+
+            if( SDLGraphicsHintsGetMajor( hints) != sharedMajor
+                || SDLGraphicsHintsGetMinor( hints) != sharedMinor)
+               mulle_fprintf( stderr, "warning: shared context forces version %d.%d\n",
+                              sharedMajor,
+                              sharedMinor);
+
+            hints.major = sharedMajor;
+            hints.minor = sharedMinor;
+            hints = SDLGraphicsHintsBySettingForward( hints,
+                                                      (sharedFlags & SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) ? 1 : 0);
+            switch( sharedProfile)
+            {
+            case SDL_GL_CONTEXT_PROFILE_CORE :
+               hints = SDLGraphicsHintsBySettingAPI( hints, SDLOSWindowOpenGLAPI);
+               hints = SDLGraphicsHintsBySettingProfile( hints, 1);
+               break;
+
+            case SDL_GL_CONTEXT_PROFILE_ES :
+               hints = SDLGraphicsHintsBySettingAPI( hints, SDLOSWindowOpenGLESAPI);
+               hints = SDLGraphicsHintsBySettingProfile( hints, 0);
+               break;
+
+            default :
+               hints = SDLGraphicsHintsBySettingAPI( hints, SDLOSWindowOpenGLAPI);
+               hints = SDLGraphicsHintsBySettingProfile( hints, 2);
+            }
+         }
       }
       else
       {
@@ -375,7 +439,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    _window = SDL_CreateWindow( title ? title : "", (int) frame.size.width, (int) frame.size.height, windowFlags);
    if( ! _window)
    {
-      fprintf( stderr, "SDL_CreateWindow failed \"%s\"\n", SDL_GetError());
+      mulle_fprintf( stderr, "SDL_CreateWindow failed \"%s\"\n", SDL_GetError());
       [self release];
       return( nil);
    }
@@ -395,13 +459,13 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
          _renderer = SDL_CreateRenderer( _window, "direct3d11");
          if( ! _renderer)
          {
-            fprintf( stderr, "SDL_CreateRenderer(direct3d11) failed \"%s\"\n", SDL_GetError());
+            mulle_fprintf( stderr, "SDL_CreateRenderer(direct3d11) failed \"%s\"\n", SDL_GetError());
             [self release];
             return( nil);
          }
          SDL_PropertiesID props = SDL_GetRendererProperties( _renderer);
          _d3d11Device = SDL_GetPointerProperty( props, SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, NULL);
-         fprintf( stderr, "window %p created (D3D11 device %p)\n", _window, _d3d11Device);
+         mulle_fprintf( stderr, "window %p created (D3D11 device %p)\n", _window, _d3d11Device);
       }
       else
 #endif
@@ -413,19 +477,19 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
          if( ! _context)
          {
-            fprintf( stderr, "SDL_GL_CreateContext failed \"%s\"\n", SDL_GetError());
+            mulle_fprintf( stderr, "SDL_GL_CreateContext failed \"%s\"\n", SDL_GetError());
             [self release];
             return( nil);
          }
 
          _sharingWindow = (SDLOSWindow *) [sharingWindow retain];
          if( ! _sharingWindow)
-            _shareId = (NSInteger) _mulle_atomic_pointer_increment( &Self.shareIds) + 1;
+            _shareId = (NSInteger) _mulle_atomic_pointer_increment( &ClassStatic.shareIds) + 1;
 
          if( _sharingWindow)
-            fprintf( stderr, "window %p (sharing with %p) created\n", _window, _sharingWindow);
+            mulle_fprintf( stderr, "window %p (sharing with %p) created\n", _window, _sharingWindow);
          else
-            fprintf( stderr, "window %p created\n", _window);
+            mulle_fprintf( stderr, "window %p created\n", _window);
       }
    }
 
@@ -465,8 +529,8 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       [self os_show];
 
 #ifdef DEBUG
-   fprintf( stderr, "window style            : %s\n", [self os_windowInfoUTF8String]);
-   fprintf( stderr, "window graphics context : %s\n", [self os_contextInfoUTF8String]);
+   mulle_fprintf( stderr, "window style            : %s\n", [self os_windowInfoUTF8String]);
+   mulle_fprintf( stderr, "window graphics context : %s\n", [self os_contextInfoUTF8String]);
 #endif
 
    // read values once, afterwards these values are just updated by events
@@ -479,7 +543,8 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    SDL_GL_MakeCurrent( NULL, NULL); // turn off to be consistent with lock
 
    // init afterwards
-   _windowInfoLock = [NSLock new];
+   _windowInfoLock  = [NSLock new];
+   _inputStateLock  = [NSLock new];
 
    return( self);
 }
@@ -503,10 +568,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
                      styleMask:(NSUInteger) styleMask
 {
    return( [self initWithFrame:frame
-               titleUTF8String:title
-                     styleMask:styleMask
-                 graphicsHints:0
-                 sharingWindow:nil]);
+                titleUTF8String:title
+                      styleMask:styleMask
+                  graphicsHints:SDL_DEFAULT_CONTEXT
+                  sharingWindow:nil]);
 }
 
 
@@ -531,6 +596,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 {
    [_contextLock release];
    [_windowInfoLock release];
+   [_inputStateLock release];
 
    [super dealloc];
 }
@@ -612,6 +678,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 }
 
 
+
 - (void) setFrameRateHz:(CGFloat) hz
 {
    [self setFrameRate:hz <= 0.0 ? 0.0 : 1.0 / hz];
@@ -630,10 +697,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    return( (CGFloat) (1.0 / frameRate));
 }
 
-- (struct UIInputState) inputState
-{
-   return _inputState;
-}
+
 
 - (NSUInteger) discardEventsMask
 {
@@ -1105,6 +1169,15 @@ static struct
 }
 
 
+- (void) os_setCursorCaptured:(BOOL) captured
+{
+   assert( [NSThread mulleIsMainThread]);
+   assert( _window);
+
+   SDL_SetWindowRelativeMouseMode( _window, captured ? true : false);
+}
+
+
 //
 // OS Pasteboard
 // prefix with os ?
@@ -1171,7 +1244,7 @@ static struct
 
       left = frameRate - diff;
 
-//      fprintf( stderr, "%p - frameRate:%.4f now:%.4f last:%.4f diff:%.4f left %.4fs\n",
+//      mulle_fprintf( stderr, "%p - frameRate:%.4f now:%.4f last:%.4f diff:%.4f left %.4fs\n",
 //                           self, _frameRate, now, _lastSwapBuffersTimestamp, diff, left);
 
       if( left > 0.0)
@@ -1190,7 +1263,7 @@ static struct
    }
    [self os_deactivateGraphicsContext];
 
-//   fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
+//   mulle_fprintf( stderr, "%p - swapped now:%.4f really:%.4f\n",
 //                           self, now, mulle_absolutetime_now());
 
    return( (displayBits & UIWindowDisplayNeedsAnimation)
@@ -1250,6 +1323,8 @@ static struct
    Uint32       sdlMouseButtons;
    SDL_Keymod   sdlModifierState;
 
+   memset( state, 0, sizeof( struct UIInputState));
+
    sdlMouseButtons           = SDL_GetMouseState( &x, &y);
 
    state->locationInWindow.x = x;
@@ -1258,6 +1333,84 @@ static struct
 
    sdlModifierState          = SDL_GetModState();
    state->keyModifiers       = mapModifierState( sdlModifierState);
+
+   state->keyStates._count   = [self os_pressedKeys:state->keyStates._keys
+                                              count:UIKeyStatesMaxKeys];
+}
+
+
+
+- (struct UIInputState) inputState
+{
+   struct UIInputState  rval;
+
+   NSLockingDo( _inputStateLock)
+   {
+      rval = _inputState;
+   }
+   return( rval);
+}
+
+
+- (CGPoint) mouseLocation
+{
+   CGPoint  rval;
+
+   NSLockingDo( _inputStateLock)
+   {
+      rval = _inputState.locationInWindow;
+   }
+   return( rval);
+}
+
+
+- (NSUInteger) buttonStates
+{
+   NSUInteger  rval;
+
+   NSLockingDo( _inputStateLock)
+   {
+      rval = _inputState.buttonStates;
+   }
+   return( rval);
+}
+
+
+- (NSUInteger) keyModifiers
+{
+   NSUInteger  rval;
+
+   NSLockingDo( _inputStateLock)
+   {
+      rval = _inputState.keyModifiers;
+   }
+   return( rval);
+}
+
+
+
+- (struct UIKeyStates) keyStates
+{
+   struct UIKeyStates  rval;
+
+   NSLockingDo( _inputStateLock)
+   {
+      rval = _inputState.keyStates;
+   }
+   return( rval);
+}
+
+
+- (NSUInteger) pressedKeys:(NSUInteger *) keys
+                     count:(NSUInteger) count
+{
+   NSUInteger   n;
+
+   NSLockingDo( _inputStateLock)
+   {
+      n = UIKeyStatesGetPressedKeys( UIInputStateGetKeyStates( &_inputState), keys, count);
+   }
+   return( n);
 }
 
 @end

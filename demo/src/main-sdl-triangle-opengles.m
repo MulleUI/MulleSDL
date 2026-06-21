@@ -218,7 +218,7 @@ static void   usage( char *argv0)
    s = strrchr( argv0, '/');
    s = s ? s + 1 : argv0;
 
-   fprintf( stderr, "%s [api] [options]\n"
+   mulle_fprintf( stderr, "%s [api] [options]\n"
 "\n"
 "Api:\n"
 #ifdef USE_GL
@@ -248,7 +248,7 @@ int   main( int argc, char *argv[])
    int               api;
    int               vendor;
    int               profile;
-   int               hints;
+   SDLGraphicsHints  hints;
 
 #ifdef USE_GL
    hints   = SDL_GL3_2_CONTEXT;
@@ -317,7 +317,13 @@ int   main( int argc, char *argv[])
    if( i != argc)
       usage( argv[ 0]);
 
-   fprintf( stderr, "hints : 0x%x\n", hints);
+   mulle_fprintf( stderr, "hints set: profile=%u forward=%u api=%u lib=%u major=%u minor=%u\n",
+                          hints.profile,
+                          hints.forward,
+                          hints.api,
+                          hints.lib,
+                          hints.major,
+                          hints.minor);
 
    app = [UIApplication sharedInstance];
    @autoreleasepool
@@ -340,8 +346,8 @@ int   main( int argc, char *argv[])
                                     styleMask:styleMask
                                 graphicsHints:hints];
 
-      fprintf( stdout, "%s\n", [gWindow os_contextInfoUTF8String]);
-      fflush( stdout);
+      mulle_fprintf( stdout, "%s\n", [gWindow os_contextInfoUTF8String]);
+      mulle_fflush( stdout);
 
       [app addWindow:gWindow];
 
@@ -400,4 +406,3 @@ int   main( int argc, char *argv[])
 //                 "▀╦,       M ╙▌  ▀       `█W▐▌       wæQ▄▀╙
 //                     ╙▀W╥,╓╣   ╙█║        ╫M  █    ,╓▄╝╙`
 //                          ╙╙▀%▄▄▄▌,≤▄_▄≡,▐▓▓▄▄#ª▀"`
-
