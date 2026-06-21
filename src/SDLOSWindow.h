@@ -18,115 +18,78 @@
 
 #define  SDLOSWindowStyleMaskDefault (0)
 
-//   3         2         1         0
-//  10987654321098765432109876543210
-//
-//  ppfaaallMMMMMMMMmmmmmmmmmmmmmmmm
-//  77776666555544443333222211110000
-//
-// profile : SDL_OPENGL_PROFILE          (0=any, 1=core, 2=compat)
-// forward : SDL_OPENGL_FORWARD_COMPAT   (0=NO, 1=YES)
-// api     : SDL_CLIENT_API              (0=default, 1=NONE, 2=OpenGLES, 3=OpenGL)
-// lib     : SDL_CONTEXT_CREATION_API    (0=default, 1=native, 2=egl, 3=mesa)
-// major   : SDL_CONTEXT_VERSION_MAJOR
-// minor   : SDL_CONTEXT_VERSION_MINOR
+typedef UIOSWindowGraphicsHints SDLGraphicsHints;
 
-#define SDLGraphicsHintsMake( profile, forward, api, lib, major, minor) \
-  ((((profile) & 0x3) << 30)  | \
-   (((forward) & 0x1) << 29)  | \
-   (((api)     & 0x7) << 26)  | \
-   (((lib)     & 0x3) << 24)  | \
-   (((major)   & 0xFF) << 16) | \
-    ((minor)   & 0xFFFF))
 
 //
-// SDL_DEFAULT_CONTEXT is often the best choice
+// Preset initializers — use as base for struct literals:
+//   SDLGraphicsHints hints = SDL_GL3_2_CONTEXT;
+//   hints.forward = 1;
 //
-typedef NS_ENUM( NSUInteger, SDLGraphicsHints)
-{
-   SDL_DEFAULT_CONTEXT = 0,
-   SDL_NO_CONTEXT      = SDLGraphicsHintsMake( 0, 0, 1, 0, 0, 0),
-   SDL_GL3_CONTEXT     = SDLGraphicsHintsMake( 0, 0, 3, 0, 3, 0),
-   SDL_GL3_2_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 3, 0, 3, 2),
-   SDL_GLES2_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 2, 0, 2, 0),
-   SDL_GLES3_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 2, 0, 3, 0),
-   SDL_D3D11_CONTEXT   = SDLGraphicsHintsMake( 0, 0, 4, 0, 11, 0)   // api=4 means D3D11
-};
+#define SDL_DEFAULT_CONTEXT  ((SDLGraphicsHints){ 0 })
+#define SDL_NO_CONTEXT       ((SDLGraphicsHints){ .api = 1 })
+#define SDL_GL3_CONTEXT      ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 0 })
+#define SDL_GL3_2_CONTEXT    ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 2 })
+#define SDL_GLES2_CONTEXT    ((SDLGraphicsHints){ .api = 2, .major = 2, .minor = 0 })
+#define SDL_GLES3_CONTEXT    ((SDLGraphicsHints){ .api = 2, .major = 3, .minor = 0 })
+#define SDL_D3D11_CONTEXT    ((SDLGraphicsHints){ .api = 4, .major = 11, .minor = 0 })
 
 
 static inline int SDLGraphicsHintsGetProfile( SDLGraphicsHints t)
 {
-   return( (t >> 30) & 0x3);
+   return( t.profile);
 }
 
 static inline int SDLGraphicsHintsGetForward( SDLGraphicsHints t)
 {
-   return( (t >> 29) & 0x1);
+   return( t.forward);
 }
 
 static inline int SDLGraphicsHintsGetAPI( SDLGraphicsHints t)
 {
-   return( (t >> 26) & 0x7);
+   return( t.api);
 }
 
 static inline int SDLGraphicsHintsGetAPILibrary( SDLGraphicsHints t)
 {
-   return( (t >> 24) & 0x3);
+   return( t.lib);
 }
 
 static inline int SDLGraphicsHintsGetMajor( SDLGraphicsHints t)
 {
-   return( (t >> 16) & 0xFF);
+   return( t.major);
 }
 
 static inline int SDLGraphicsHintsGetMinor( SDLGraphicsHints t)
 {
-   return( t & 0xFFFF);
+   return( t.minor);
 }
 
 
-static inline int SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
+static inline SDLGraphicsHints SDLGraphicsHintsBySettingProfile( SDLGraphicsHints t, int profile)
 {
-   return( SDLGraphicsHintsMake( profile,
-                                  SDLGraphicsHintsGetForward( t),
-                                  SDLGraphicsHintsGetAPI( t),
-                                  SDLGraphicsHintsGetAPILibrary( t),
-                                  SDLGraphicsHintsGetMajor( t),
-                                  SDLGraphicsHintsGetMinor( t)));
+   t.profile = profile;
+   return( t);
 }
 
 
-static inline int   SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
+static inline SDLGraphicsHints SDLGraphicsHintsBySettingForward( SDLGraphicsHints t, int forward)
 {
-   return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
-                                  forward,
-                                  SDLGraphicsHintsGetAPI( t),
-                                  SDLGraphicsHintsGetAPILibrary( t),
-                                  SDLGraphicsHintsGetMajor( t),
-                                  SDLGraphicsHintsGetMinor( t)));
+   t.forward = forward;
+   return( t);
 }
 
-static inline int   SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
+static inline SDLGraphicsHints SDLGraphicsHintsBySettingAPI( SDLGraphicsHints t, int api)
 {
-   return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
-                                  SDLGraphicsHintsGetForward( t),
-                                  api,
-                                  SDLGraphicsHintsGetAPILibrary( t),
-                                  SDLGraphicsHintsGetMajor( t),
-                                  SDLGraphicsHintsGetMinor( t)));
+   t.api = api;
+   return( t);
 }
 
-static inline int   SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int library)
+static inline SDLGraphicsHints SDLGraphicsHintsBySettingAPILibrary( SDLGraphicsHints t, int library)
 {
-   return( SDLGraphicsHintsMake( SDLGraphicsHintsGetProfile( t),
-                                  SDLGraphicsHintsGetForward( t),
-                                  SDLGraphicsHintsGetAPI( t),
-                                  library,
-                                  SDLGraphicsHintsGetMajor( t),
-                                  SDLGraphicsHintsGetMinor( t)));
+   t.lib = library;
+   return( t);
 }
-
-
 
 //
 // Why is it relative time ? For animation purposes its more useful
@@ -180,7 +143,12 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
    // then this will always be nil
    mulle_atomic_pointer_t   _atomicActiveThread;
 
+   NSLock                   *_inputStateLock;
    struct UIInputState      _inputState;
+
+   mulle_absolutetime_t     _lastMouseButtonPressTime;
+   NSUInteger               _mouseButtonClickCount;
+   CGPoint                  _lastMouseButtonPressLocation;
 }
 
 // NONE OF THESE PROPERTIES are thread safe, except those which are readonly
@@ -229,7 +197,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // this just pertains to the window context, not the nvg context
 // which may be antialiasing as a fallback
 @property( readonly, getter=isAntiAliasing) BOOL        antiAliasing;
-@property( assign, readonly) struct UIInputState        inputState;
+@property( assign, readonly) struct UIInputState        inputState   MULLE_OBJC_THREADSAFE_PROPERTY;
 
 
 + (instancetype) windowWithFrame:(CGRect) frame
@@ -283,8 +251,8 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // if the window has been moved outside of any screens, this may return nil
 // This method can be called from any thread
 //
-- (id <UIScreen>) screen;
-- (id <UIScreen>) screenOrPrimaryScreen:(BOOL) flag;
+- (id <UIScreen>) screen                                 MULLE_OBJC_THREADSAFE_METHOD;
+- (id <UIScreen>) screenOrPrimaryScreen:(BOOL) flag      MULLE_OBJC_THREADSAFE_METHOD;
 
 // The shareID never changes for a Window
 // This method can be called from any thread
@@ -342,6 +310,13 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 - (void) os_setTitleUTF8String:(char *) s   MULLE_UI_MAIN_THREAD_ONLY;
 
 - (void) os_setCursor:(void *) cursor;
+
+// Capture the cursor for gameplay (SDL_SetRelativeMouseMode: hidden, unlimited
+// virtual movement). Pass NO to restore normal cursor behaviour.
+// Note: while captured, locationInWindow in motion events is an unbounded
+// virtual position, not a window-relative pixel coordinate. Use deltas
+// between frames, not absolute values.
+- (void) os_setCursorCaptured:(BOOL) captured;
 
 //
 // OS Pasteboard (Might need to be moved to UIApplication)

@@ -85,12 +85,12 @@ MulleSDL is an Objective-C wrapper around SDL2 that provides platform-independen
 - `@property scrollWheelNatural` - Natural vs. inverted scrolling
 - `@property debuggingFlags` - Enable debug output (thread-safe)
 
-#### `enum SDLGraphicsHints`
+#### `struct SDLGraphicsHints`
 
-**Purpose:** Encoded graphics context configuration for OpenGL/OpenGL ES version, profile, and API selection.
+**Purpose:** Bitfield graphics context configuration for OpenGL/OpenGL ES version, profile, and API selection.
 
 **Constants:**
-- `SDL_DEFAULT_CONTEXT` (0) - System default (usually best choice)
+- `SDL_DEFAULT_CONTEXT` - System default (usually best choice)
 - `SDL_NO_CONTEXT` - No graphics context
 - `SDL_GL3_CONTEXT` - OpenGL 3.x core profile
 - `SDL_GL3_2_CONTEXT` - OpenGL 3.2 specific
@@ -98,7 +98,6 @@ MulleSDL is an Objective-C wrapper around SDL2 that provides platform-independen
 - `SDL_GLES3_CONTEXT` - OpenGL ES 3.0
 
 **Helper Functions:**
-- `SDLGraphicsHintsMake(profile, forward, api, lib, major, minor)` - Create custom hints
 - `SDLGraphicsHintsGetProfile/Forward/API/APILibrary/Major/Minor()` - Extract hint components
 - `SDLGraphicsHintsBySettingProfile/Forward/API/APILibrary()` - Modify specific hint components
 

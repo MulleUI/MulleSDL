@@ -9,12 +9,13 @@
 
 //#define MOUSE_MOTION_CALLBACK_DEBUG  // enable and turn CALLBACK_DEBUG on
 
-@interface SDLOSWindow( UIEventFuture)
+@interface SDLOSWindow( UIEventFuture) < MulleObjCFuture>
 
 - (void) _windowMoveCallback:(SDL_WindowEvent *) position;
 - (void) _windowResizeCallback:(SDL_WindowEvent *) size;
 - (void) _windowCloseCallback;
 - (void) _windowRefreshCallback;
+- (void) _windowFocusCallback:(BOOL) focused;
 
 - (void) _updateWindowRefreshRate;
 
@@ -204,6 +205,34 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 }
 
 
+- (void) _windowFocusCallback:(BOOL) focused
+{
+   UIWindowEvent   *event;
+
+   UIOSWindowEventLog( "focused=%d", (int) focused);
+
+   if( focused)
+   {
+      NSLockingDo( _inputStateLock)
+      {
+         UIKeyStatesResync( UIInputStateGetKeyStates( &_inputState), self);
+      }
+      UIOSWindowEventLogVerbose( "resync: %ld keys pressed", (long) _inputState.keyStates._count);
+      event = [[[UIWindowFocusGainedEvent alloc] init] autorelease];
+   }
+   else
+   {
+      NSLockingDo( _inputStateLock)
+      {
+         UIKeyStatesReset( UIInputStateGetKeyStates( &_inputState));
+      }
+      UIOSWindowEventLogVerbose( "reset keyboard state");
+      event = [[[UIWindowFocusLostEvent alloc] init] autorelease];
+   }
+   _windowEventsCallback( self, event);
+}
+
+
 static NSUInteger  mapScanCode( NSUInteger code)
 {
    return( code);
@@ -375,6 +404,16 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
       sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
       [sdlOSWindow _windowCloseCallback];
       return;
+
+   case SDL_EVENT_WINDOW_FOCUS_GAINED :
+      sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
+      [sdlOSWindow _windowFocusCallback:YES];
+      return;
+
+   case SDL_EVENT_WINDOW_FOCUS_LOST :
+      sdlOSWindow = getWindowFromID( sdlEvent->window.windowID);
+      [sdlOSWindow _windowFocusCallback:NO];
+      return;
    }
 
    // other events pass us by
@@ -428,6 +467,7 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 {
    Uint32 mouseState;
    
+   state->timestamp         = mulle_absolutetime_now();
    state->locationInWindow  = locationInWindow;
    mouseState = SDL_GetMouseState(NULL, NULL);
    state->buttonStates      = mapMouseButtons(mouseState);
@@ -451,9 +491,12 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 
    UIOSWindowEventLog( "%td", button);
 
-   // hmm ...
-   // i think we are not doing "chorded" mouse clicks correctly here
    _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
+
+   NSLockingDo( _inputStateLock)
+   {
+      _inputState = inputState;
+   }
 
    if( shouldDiscardEvent( self, UIEventTypeTouches))
    {
@@ -461,14 +504,29 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
       return;
    }
 
+   if( sdlEvent->type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+   {
+      CGFloat  dx  = inputState.locationInWindow.x - _lastMouseButtonPressLocation.x;
+      CGFloat  dy  = inputState.locationInWindow.y - _lastMouseButtonPressLocation.y;
+      BOOL     isMultiClick;
+
+      isMultiClick = dx * dx + dy * dy < 5.0 * 5.0
+                     && inputState.timestamp - _lastMouseButtonPressTime < [UIMouseButtonEvent doubleClickInterval];
+      if( ! isMultiClick)
+         _mouseButtonClickCount = 0;
+      ++_mouseButtonClickCount;
+
+      _lastMouseButtonPressTime     = inputState.timestamp;
+      _lastMouseButtonPressLocation = inputState.locationInWindow;
+   }
+
    event = [[UIMouseButtonEvent alloc] initWithInputState:&inputState
                                                    button:button
                                                    action:sdlEvent->type == SDL_EVENT_MOUSE_BUTTON_DOWN
                                                                   ? UIEventButtonActionDown
-                                                                  : UIEventButtonActionUp];
+                                                                  : UIEventButtonActionUp
+                                               clickCount:_mouseButtonClickCount];
   _otherRetainedEventsCallback( self, event);
-
-   // [self dump];
 }
 
 
@@ -476,6 +534,7 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
                                                               SDL_MouseMotionEvent * sdlEvent,
                                                               CGPoint locationInWindow)
 {
+   state->timestamp         = mulle_absolutetime_now();
    state->locationInWindow  = locationInWindow;
    state->buttonStates      = mapMouseButtons( sdlEvent->state);
    state->keyModifiers      = os_modifierState(); 
@@ -490,22 +549,17 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
    UIOSWindowMouseMotionEventLog( "%d, %d", sdlEvent->x, sdlEvent->y);
    _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
-   //
-   // Observed behaviour on linux: Depending on mouse sensitivity, it may
-   // become obvious that there is a rounding bug in the Linux mouse handling
-   // where certain integer values are never returned. In my case this
-   // turned out to be 200,200. So don't expect the mouse to provide all
-   // possible integer coordinates for every pixel on the screen.
-   //
+   NSLockingDo( _inputStateLock)
+   {
+      _inputState = inputState;
+   }
+
    if( shouldDiscardEvent( self, UIEventTypeMotion))
    {
       UIOSWindowMouseMotionEventLog( "discarded event");
       return;
    }
 
-   // TODO: wrap in autorelease pool ?
-   //       + event don't leak if someone throws
-   //       - latency
    event = [[UIMouseMotionEvent alloc] initWithInputState:&inputState];
   _otherRetainedEventsCallback( self, event);
 }
@@ -516,6 +570,7 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
                                                              CGPoint locationInWindow,
                                                              int sdlButtonStates)
 {
+   state->timestamp         = mulle_absolutetime_now();
    state->locationInWindow  = locationInWindow;
    state->buttonStates      = mapMouseButtons( sdlButtonStates);
    state->keyModifiers      = os_modifierState(); 
@@ -543,7 +598,6 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
       offset.y *= sensitivity;
    }
 
-   // Use isScrollWheelNatural if available, otherwise fall back to SDL direction
    if([self respondsToSelector:@selector(isScrollWheelNatural)] && [self isScrollWheelNatural])
       scrollOffset = CGPointMake(offset.x, offset.y);
    else if(sdlEvent->direction == SDL_MOUSEWHEEL_NORMAL)
@@ -552,8 +606,12 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
       scrollOffset = CGPointMake(-offset.x, -offset.y);
 
    sdlButtonStates = SDL_GetMouseState( &x, &y);
-
    _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake(x, y), sdlButtonStates);
+
+   NSLockingDo( _inputStateLock)
+   {
+      _inputState = inputState;
+   }
 
    if( shouldDiscardEvent(self, UIEventTypeScroll))
    {
@@ -571,6 +629,7 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
                                                            SDL_KeyboardEvent *sdlEvent,
                                                            CGPoint locationInWindow)
 {
+   state->timestamp         = mulle_absolutetime_now();
    state->locationInWindow  = locationInWindow;
    state->buttonStates      = 0;
    state->keyModifiers      = mapModifierState( sdlEvent->mod); 
@@ -600,6 +659,17 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    SDL_GetMouseState( &x, &y);
    _UIInputStateInitWithSDLKeyboardEvent( &inputState, sdlEvent, CGPointMake( x, y));
 
+   NSLockingDo( _inputStateLock)
+   {
+      if( action == UIEventButtonActionDown)
+         UIKeyStatesHandleKeyDown( UIInputStateGetKeyStates( &_inputState), key);
+      else if( action == UIEventButtonActionUp)
+         UIKeyStatesHandleKeyUp( UIInputStateGetKeyStates( &_inputState), key);
+
+      inputState.keyStates = _inputState.keyStates;
+      _inputState = inputState;
+   }
+
    if( shouldDiscardEvent( self, UIEventTypePresses))
       return;
 
@@ -609,6 +679,34 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
                                                 action:action
                                              isARepeat:NO];
   _otherRetainedEventsCallback( self, event);
+}
+
+
+- (NSUInteger) os_pressedKeys:(NSUInteger *) keys
+                        count:(NSUInteger) count
+{
+   const bool     *state;
+   int            numkeys;
+   int            i;
+   NSUInteger     n;
+   SDL_Keycode    keycode;
+   NSUInteger     mapped;
+
+   state = SDL_GetKeyboardState( &numkeys);
+   n     = 0;
+   for( i = 0; i < numkeys; i++)
+   {
+      if( n >= count)
+         break;
+      if( ! state[ i])
+         continue;
+
+      keycode = SDL_GetKeyFromScancode( (SDL_Scancode) i, 0, false);
+      mapped  = mapKeyCode( (NSUInteger) keycode);
+      if( mapped != UIEventKeyUnknown)
+         keys[ n++] = mapped;
+   }
+   return( n);
 }
 
 @end
