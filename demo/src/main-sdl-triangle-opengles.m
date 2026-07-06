@@ -251,9 +251,9 @@ int   main( int argc, char *argv[])
    SDLGraphicsHints  hints;
 
 #ifdef USE_GL
-   hints   = SDL_GL3_2_CONTEXT;
+   hints   = SDLGraphicsHintsGL3_2;
 #else
-   hints   = SDL_GLES2_CONTEXT;
+   hints   = SDLGraphicsHintsGLES2;
 #endif
    api     = -1;
    vendor  = -1;
@@ -263,22 +263,22 @@ int   main( int argc, char *argv[])
    {
       if( ! strcmp( argv[ i], "--gl3"))
       {
-         hints = SDL_GL3_CONTEXT;
+         hints = SDLGraphicsHintsGL3;
          continue;
       }
       if( ! strcmp( argv[ i], "--gl3_2"))
       {
-         hints = SDL_GL3_2_CONTEXT;
+         hints = SDLGraphicsHintsGL3_2;
          continue;
       }
       if( ! strcmp( argv[ i], "--gles2"))
       {
-         hints = SDL_GLES2_CONTEXT;
+         hints = SDLGraphicsHintsGLES2;
          continue;
       }
       if( ! strcmp( argv[ i], "--gles3"))
       {
-         hints = SDL_GLES3_CONTEXT;
+         hints = SDLGraphicsHintsGLES3;
          continue;
       }
 

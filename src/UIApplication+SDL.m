@@ -24,6 +24,16 @@
 {
    assert( [NSThread mulleIsMainThread]);
 
+   //
+   // By default SDL installs its own SIGINT/SIGTERM handlers and converts
+   // them into SDL_QUIT events. This swallows Ctrl-C, making it impossible
+   // to kill the process from the terminal — unlike GLFW which leaves signal
+   // disposition alone. Disable SDL's signal handlers so both backends
+   // behave consistently: Ctrl-C triggers the default SIGINT and terminates
+   // the process immediately.
+   //
+   SDL_SetHint( SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+
    if( ! SDL_Init( SDL_INIT_VIDEO))
    {
       fprintf( stderr, "Couldn't get SDL initialized: \"%s\"\n", SDL_GetError());

@@ -90,12 +90,12 @@ MulleSDL is an Objective-C wrapper around SDL2 that provides platform-independen
 **Purpose:** Bitfield graphics context configuration for OpenGL/OpenGL ES version, profile, and API selection.
 
 **Constants:**
-- `SDL_DEFAULT_CONTEXT` - System default (usually best choice)
-- `SDL_NO_CONTEXT` - No graphics context
-- `SDL_GL3_CONTEXT` - OpenGL 3.x core profile
-- `SDL_GL3_2_CONTEXT` - OpenGL 3.2 specific
-- `SDL_GLES2_CONTEXT` - OpenGL ES 2.0
-- `SDL_GLES3_CONTEXT` - OpenGL ES 3.0
+- `SDLGraphicsHintsDefault` - System default (usually best choice)
+- `SDLGraphicsHintsNone` - No graphics context
+- `SDLGraphicsHintsGL3` - OpenGL 3.x core profile
+- `SDLGraphicsHintsGL3_2` - OpenGL 3.2 specific
+- `SDLGraphicsHintsGLES2` - OpenGL ES 2.0
+- `SDLGraphicsHintsGLES3` - OpenGL ES 3.0
 
 **Helper Functions:**
 - `SDLGraphicsHintsGetProfile/Forward/API/APILibrary/Major/Minor()` - Extract hint components
@@ -224,7 +224,7 @@ MulleSDL is an Objective-C wrapper around SDL2 that provides platform-independen
 
 - **Use autoreleasepool for cleanup:** SDL windows must be finalized before `[UIApplication terminate]`. Wrap window creation/use in `@autoreleasepool` or call `-mullePerformFinalize` explicitly.
 
-- **Prefer default graphics hints:** Use `SDL_DEFAULT_CONTEXT` unless you have specific OpenGL version requirements. SDL will choose the best available context.
+- **Prefer default graphics hints:** Use `SDLGraphicsHintsDefault` unless you have specific OpenGL version requirements. SDL will choose the best available context.
 
 - **Set frame callback before rendering:** Always assign a `frameCallback` before calling `displayFrameIfNeeded:`. The default callback will abort.
 
@@ -329,13 +329,13 @@ int   main( void)
       window1 = [SDLOSWindow windowWithFrame:CGRectMake( 0, 0, 400, 300)
                              titleUTF8String:"Window 1"
                                    styleMask:0
-                               graphicsHints:SDL_GL3_2_CONTEXT];
+                               graphicsHints:SDLGraphicsHintsGL3_2];
       
       // Create secondary window sharing context with window1
       window2 = [SDLOSWindow windowWithFrame:CGRectMake( 450, 0, 400, 300)
                              titleUTF8String:"Window 2"
                                    styleMask:0
-                               graphicsHints:SDL_GL3_2_CONTEXT
+                               graphicsHints:SDLGraphicsHintsGL3_2
                                sharingWindow:window1];
       
       if( !window2)

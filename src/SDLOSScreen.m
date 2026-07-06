@@ -199,11 +199,11 @@
 
    assert( [NSThread mulleIsMainThread]);
 
-   displays = SDL_GetDisplays(&count);
-   if (displays)
+   displays = SDL_GetDisplays( &count);
+   if( displays)
       SDL_free(displays);
    if( ! count)
-      fprintf( stderr, "%s\n", SDL_GetError());
+      mulleui_log( "%s\n", SDL_GetError());
    return( count);
 }
 
@@ -277,9 +277,9 @@
 
    assert( [NSThread mulleIsMainThread]);
 
-   if( SDL_GetDisplayUsableBounds( _displayIndex, &rect))
+   if( ! SDL_GetDisplayUsableBounds( _displayIndex, &rect))
    {
-      fprintf( stderr, "%s\n", SDL_GetError());
+      mulleui_log( "%s\n", SDL_GetError());
       return( CGPixelRectZero);
    }
 
@@ -293,9 +293,9 @@
 
    assert( [NSThread mulleIsMainThread]);
 
-   if( SDL_GetDisplayBounds( _displayIndex, &rect))
+   if( ! SDL_GetDisplayBounds( _displayIndex, &rect))
    {
-      fprintf( stderr, "%s\n", SDL_GetError());
+      mulleui_log( "%s\n", SDL_GetError());
       return( CGPixelPointZero);
    }
 
@@ -310,7 +310,7 @@
    return( _displayIndex == 0);
 }
 
-- (char *) UTF8String
+- (char *) nonLockingUTF8String
 {
    char   *s;
 

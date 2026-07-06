@@ -23,16 +23,16 @@ typedef UIOSWindowGraphicsHints SDLGraphicsHints;
 
 //
 // Preset initializers — use as base for struct literals:
-//   SDLGraphicsHints hints = SDL_GL3_2_CONTEXT;
+//   SDLGraphicsHints hints = SDLGraphicsHintsGL3_2;
 //   hints.forward = 1;
 //
-#define SDL_DEFAULT_CONTEXT  ((SDLGraphicsHints){ 0 })
-#define SDL_NO_CONTEXT       ((SDLGraphicsHints){ .api = 1 })
-#define SDL_GL3_CONTEXT      ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 0 })
-#define SDL_GL3_2_CONTEXT    ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 2 })
-#define SDL_GLES2_CONTEXT    ((SDLGraphicsHints){ .api = 2, .major = 2, .minor = 0 })
-#define SDL_GLES3_CONTEXT    ((SDLGraphicsHints){ .api = 2, .major = 3, .minor = 0 })
-#define SDL_D3D11_CONTEXT    ((SDLGraphicsHints){ .api = 4, .major = 11, .minor = 0 })
+#define SDLGraphicsHintsDefault   ((SDLGraphicsHints){ 0 })
+#define SDLGraphicsHintsNone      ((SDLGraphicsHints){ .api = 1 })
+#define SDLGraphicsHintsGL3       ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 0 })
+#define SDLGraphicsHintsGL3_2     ((SDLGraphicsHints){ .api = 3, .major = 3, .minor = 2 })
+#define SDLGraphicsHintsGLES2     ((SDLGraphicsHints){ .api = 2, .major = 2, .minor = 0 })
+#define SDLGraphicsHintsGLES3     ((SDLGraphicsHints){ .api = 2, .major = 3, .minor = 0 })
+#define SDLGraphicsHintsD3D11     ((SDLGraphicsHints){ .api = 4, .major = 11, .minor = 0 })
 
 
 static inline int SDLGraphicsHintsGetProfile( SDLGraphicsHints t)
@@ -257,10 +257,10 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 // The shareID never changes for a Window
 // This method can be called from any thread
 //
-- (NSInteger) shareID;
+- (NSInteger) shareID      MULLE_OBJC_THREADSAFE_METHOD;
 
 // This method can be called from any thread
-- (BOOL) shouldClose;
+- (BOOL) shouldClose       MULLE_OBJC_THREADSAFE_METHOD;
 
 
 //
@@ -269,8 +269,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 //
 - (void) os_destroyWindow;
 
-- (void *) os_window;         // SDL window, use this for glfw functions
-                              // this is NOT the WIN32 handle
+- (void *) os_window                               MULLE_OBJC_THREADSAFE_METHOD;
 
 - (CGPoint) os_windowPosition;
 - (void) os_setWindowPosition:(CGPoint) position;
@@ -279,7 +278,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 - (CGRect) os_windowFrame;
 - (void) os_setWindowFrame:(CGRect) rect;
 - (void) os_setWindowSize:(CGSize) size;
-- (void) os_setSwapInterval:(NSUInteger) value;
+- (void) os_setSwapInterval:(NSUInteger) value     MULLE_OBJC_THREADSAFE_METHOD;
 
 - (CGPixelSize) os_framebufferSize;
 
@@ -290,13 +289,13 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 - (void) os_activateGraphicsContext       MULLE_OBJC_THREADSAFE_METHOD;
 - (void) os_deactivateGraphicsContext     MULLE_OBJC_THREADSAFE_METHOD;
 - (BOOL) os_tryActivateGraphicsContext    MULLE_OBJC_THREADSAFE_METHOD;
-- (void) os_swapBuffers;
+- (void) os_swapBuffers                            MULLE_OBJC_THREADSAFE_METHOD;
 
 // This method can be called from any thread
-- (void) os_requestClose;
+- (void) os_requestClose                           MULLE_OBJC_THREADSAFE_METHOD;
 
 // This method can be called from any thread
-- (BOOL) os_windowShouldClose;
+- (BOOL) os_windowShouldClose                      MULLE_OBJC_THREADSAFE_METHOD;
 
 - (void) os_show;
 - (void) os_hide;
@@ -332,7 +331,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 - (mulle_relativetime_t) displayFrameIfNeeded:(mulle_absolutetime_t) now;
 
 
-- (NSThread *) activeThread;
+- (NSThread *) activeThread                        MULLE_OBJC_THREADSAFE_METHOD;
 
 @end
 

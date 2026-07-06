@@ -17,7 +17,7 @@ int   main( void)
       window[ 1] = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 128, 0, 128, 128)
                                       titleUTF8String:"Bar"
                                             styleMask:UIWindowStyleBare|UIWindowStyleHidden
-                                        graphicsHints:SDL_DEFAULT_CONTEXT
+                                        graphicsHints:SDLGraphicsHintsDefault
                                         sharingWindow:window[ 0]] autorelease];
       if( ! window[ 1])
       {

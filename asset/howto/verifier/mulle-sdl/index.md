@@ -59,6 +59,6 @@ Generated API docs are sparse here. `mulle-sde api apropos` finds the umbrella d
 ## Report with
 
 - whether the failure happened before `[app addWindow:window]`, inside `UIEventDispatchSDLEvent`, inside `displayFrameIfNeeded:`, during `-os_pollGamepads`, or during `[app terminate]`
-- whether the window used `SDL_NO_CONTEXT`, `SDL_DEFAULT_CONTEXT`, or `sharingWindow:`
+- whether the window used `SDLGraphicsHintsNone`, `SDLGraphicsHintsDefault`, or `sharingWindow:`
 - whether the observation came from cached snapshot APIs (`getOSWindowInfo:`, `getScreenInfo:`, `getGamepadInfo:`) or raw `os_` queries
 - whether the build was `DEBUG`, since that changes breakpoints, GL context flags, and stderr output

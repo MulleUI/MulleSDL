@@ -54,7 +54,7 @@
 }
 
 // this is thread safe
-@property( readonly) char   *nameUTF8String MULLE_OBJC_THREADSAFE_METHOD;
+@property( readonly) char   *nameUTF8String    MULLE_OBJC_THREADSAFE_METHOD;
 
 + (NSUInteger) numberOfScreens;
 + (id <UIScreen>) screenAtIndex:(NSUInteger) i;
