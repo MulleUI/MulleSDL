@@ -1,4 +1,4 @@
-<!-- keywords: mulle-sdl patterns, frameCallback, SDL_NO_CONTEXT, sharingWindow, screenAtIndex, gamepadAtOSIndex -->
+<!-- keywords: mulle-sdl patterns, frameCallback, SDLGraphicsHintsNone, sharingWindow, screenAtIndex, gamepadAtOSIndex -->
 
 # patterns
 
@@ -15,7 +15,7 @@ app = [UIApplication sharedInstance];
 window = [SDLOSWindow windowWithFrame:CGRectMake( 0, 0, 640, 480)
                         titleUTF8String:"Demo"
                               styleMask:UIWindowStyleResizable
-                          graphicsHints:SDL_DEFAULT_CONTEXT];
+                          graphicsHints:SDLGraphicsHintsDefault];
 
 [window setFrameCallback:frameCallback];
 [window setFrameRate:UIWindowFrameRateAsync];
@@ -63,13 +63,13 @@ Do one-time GL setup between `os_activateGraphicsContext` and `os_deactivateGrap
 
 ## Build an event-only window with no graphics context
 
-If you only want platform events, pass `SDL_NO_CONTEXT` and install both callback families:
+If you only want platform events, pass `SDLGraphicsHintsNone` and install both callback families:
 
 ```objective-c
 window = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0, 0, 500, 500)
                               titleUTF8String:"Demo"
                                     styleMask:UIWindowStyleResizable
-                                graphicsHints:SDL_NO_CONTEXT] autorelease];
+                                graphicsHints:SDLGraphicsHintsNone] autorelease];
 
 [window setWindowEventsCallback:receiveWindowEvents];
 [window setOtherRetainedEventsCallback:otherRetainedEventsCallback];
@@ -120,7 +120,7 @@ window0 = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0, 0, 128, 128)
 window1 = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 128, 0, 128, 128)
                                titleUTF8String:"Bar"
                                      styleMask:UIWindowStyleBare|UIWindowStyleHidden
-                                 graphicsHints:SDL_DEFAULT_CONTEXT
+                                 graphicsHints:SDLGraphicsHintsDefault
                                  sharingWindow:window0] autorelease];
 ```
 

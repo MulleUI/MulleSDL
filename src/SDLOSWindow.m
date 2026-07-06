@@ -21,7 +21,10 @@
 
 
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wprotocol"
 @implementation SDLOSWindow
+#pragma clang diagnostic pop
 
 struct mulle_allocator   SDL_allocator;
 
@@ -501,13 +504,13 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 
    _mulle_atomic_pointer_nonatomic_write( &_needsRefresh, (void *) 1);
 
-   _backend                     = getWindowBackend( self);
-   _frameCallback               = defaultFrameCallback;
    _haveGraphicsContext         = (_context
 #ifdef MULLE_CG_BACKEND_D3D11
-                                   || _d3d11Device
+                                  || _d3d11Device
 #endif
                                   ) ? YES : NO;
+   _backend                     = getWindowBackend( self);
+   _frameCallback               = defaultFrameCallback;
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
    _styleMask                   = styleMask;
@@ -570,7 +573,7 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    return( [self initWithFrame:frame
                 titleUTF8String:title
                       styleMask:styleMask
-                  graphicsHints:SDL_DEFAULT_CONTEXT
+                  graphicsHints:SDLGraphicsHintsDefault
                   sharingWindow:nil]);
 }
 
@@ -852,16 +855,22 @@ struct os_context_info
 {
    struct os_context_info   info;
    int                      flags;
+   int                      samples;
    char                     *s;
    char                     *profile_s;
    char                     *profile_prefix;
    char                     *forward_s;
    char                     *forward_prefix;
+   char                     *msaa_s;
+   char                     *renderer;
+   int                      sdl_version;
    BOOL                     haveActivated;
 
    assert( [NSThread mulleIsMainThread]);
 
    memset( &info, 0, sizeof( info));
+   samples  = 0;
+   renderer = NULL;
 
    if( _context)
    {
@@ -872,9 +881,28 @@ struct os_context_info
          SDL_GL_GetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, &info.minor);
          SDL_GL_GetAttribute( SDL_GL_CONTEXT_PROFILE_MASK, &info.profile);
          SDL_GL_GetAttribute( SDL_GL_CONTEXT_FLAGS, &flags);
+         SDL_GL_GetAttribute( SDL_GL_MULTISAMPLESAMPLES, &samples);
+
+         // get renderer string while context is active (GL_RENDERER = 0x1F01)
+         {
+            typedef const char *(*gl_get_string_f)( unsigned int);
+            gl_get_string_f   glGetString;
+            const char        *tmp;
+
+            glGetString = (gl_get_string_f) SDL_GL_GetProcAddress( "glGetString");
+            if( glGetString)
+            {
+               tmp = (*glGetString)( 0x1F01);
+               if( tmp)
+                  renderer = MulleObjC_asprintf( "%s", tmp);
+            }
+         }
       }
       if( haveActivated)
          [self os_deactivateGraphicsContext];
+
+      if( ! renderer)
+         renderer = "unknown";
 
       info.forward  = (flags & SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG) ? 1 : NO;
 
@@ -883,14 +911,22 @@ struct os_context_info
       else
          info.api = 2;
    }
+   else
+      renderer = "none";
 
    profile_s      = context_profile_utf8string( info.profile);
    profile_prefix = *profile_s ? " " : "";
    forward_s      = info.forward ? "forward" : "";
    forward_prefix = *forward_s ? " " : "";
 
-   // keep string compatible with GLFW
-   s = MulleObjC_asprintf( "%s %u.%u.%u%s%s%s%s (default)",
+   if( samples > 0)
+      msaa_s = MulleObjC_asprintf( "MSAA%d", samples);
+   else
+      msaa_s = "NOAA";
+
+   sdl_version = SDL_GetVersion();
+
+   s = MulleObjC_asprintf( "%s %u.%u.%u%s%s%s%s %s [%s] - SDL v%d.%d.%d",
                            context_api_utf8string( info.api),
                            info.major,
                            info.minor,
@@ -898,7 +934,12 @@ struct os_context_info
                            profile_prefix,
                            profile_s,
                            forward_prefix,
-                           forward_s);
+                           forward_s,
+                           msaa_s,
+                           renderer,
+                           SDL_VERSIONNUM_MAJOR( sdl_version),
+                           SDL_VERSIONNUM_MINOR( sdl_version),
+                           SDL_VERSIONNUM_MICRO( sdl_version));
    return( s);
 }
 
@@ -1411,6 +1452,33 @@ static struct
       n = UIKeyStatesGetPressedKeys( UIInputStateGetKeyStates( &_inputState), keys, count);
    }
    return( n);
+}
+
+
+#pragma mark - UIWindow / UIEventReceiver protocol stubs
+
+
+- (void) applicationDidChangeWindowCount:(NSUInteger) count
+{
+   // no-op: SDLOSWindow delegates window-level behaviour to UIWindow
+}
+
+
+- (id) firstResponder
+{
+   return( nil);
+}
+
+
+- (UIWindowEvent *) handleWindowEvent:(UIWindowEvent *) event
+{
+   return( event);
+}
+
+
+- (void) receiveRetainedEvent:(UIEvent *) event
+{
+   [event release];
 }
 
 @end

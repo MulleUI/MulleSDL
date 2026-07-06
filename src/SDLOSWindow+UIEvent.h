@@ -21,6 +21,9 @@
 
 - (void) updateWindowInfo;
 
+- (NSUInteger) os_pressedKeys:(NSUInteger *) keys
+                        count:(NSUInteger) count;
+
 @end
 
 void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent);

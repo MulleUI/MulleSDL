@@ -4,10 +4,7 @@
 #import "SDLOSWindow+UIEvent.h"
 #import "import-private.h"
 #import <MulleUIApplication/UIOSWindow+DebugPrivate.h>
-#define CALLBACK_DEBUG
 
-
-//#define MOUSE_MOTION_CALLBACK_DEBUG  // enable and turn CALLBACK_DEBUG on
 
 @interface SDLOSWindow( UIEventFuture) < MulleObjCFuture>
 
@@ -70,7 +67,7 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 {
    id <UIScreen>   screen;
 
-   if(!UIApp)
+   if( ! UIApp)
       UIOSWindowLog("UIApp is not available, as +sharedInstance hasn't been called.");
 
    screen = [UIApp screenForFrame:_windowInfo.base.frame
@@ -115,8 +112,9 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 //
 - (void) _windowMoveCallback:(SDL_WindowEvent *) sdlEvent
 {
-   UIWindowEvent          *event;
+   UIWindowMoveEvent      *event;
    CGPixelPoint   position;
+
    UIOSWindowEventLog("");
    position = CGPixelPointMake( sdlEvent->data1, sdlEvent->data2);
 
@@ -128,13 +126,15 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
    }
    [_windowInfoLock unlock];
 
-   event = [[[UIWindowMoveEvent alloc] initWithOrigin:position] autorelease];
+   event = [UIWindowMoveEvent alloc];
+   event = [event initWithOrigin:position];
+   event = [event autorelease];
    _windowEventsCallback( self, event);
 }
 
 - (void) _windowResizeCallback:(SDL_WindowEvent *) sdlEvent
 {
-     UIWindowEvent         *event;
+     UIWindowResizeEvent   *event;
      CGPixelSize   size;
 
      UIOSWindowEventLog("w=%d h=%d", sdlEvent->data1, sdlEvent->data2);
@@ -149,7 +149,9 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
      }
      [_windowInfoLock unlock];
 
-     event = [[[UIWindowResizeEvent alloc] initWithSize:size] autorelease];
+     event = [UIWindowResizeEvent alloc];
+   event = [event initWithSize:size];
+   event = [event autorelease];
      _windowEventsCallback(self, event);
 }
 
@@ -167,7 +169,9 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 //   }
 //   [_windowInfoLock unlock];
 //
-//   event = [[[UIWindowFramebufferResizeEvent alloc] initWithSize:size] autorelease];
+//   event = [UIWindowFramebufferResizeEvent alloc];
+//   event = [event initWithSize:size];
+//   event = [event autorelease];
 //
 //   // TODO: we should do this atomically
 //   //
@@ -179,11 +183,11 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 {
    UIWindowEvent   *event;
 
-#if defined( CALLBACK_DEBUG) || defined( RESIZE_CALLBACK_DEBUG)
-   MulleUILog("");
-#endif
+   UIOSWindowEventLog("");
 
-   event = [[[UIWindowRefreshEvent alloc] init] autorelease];
+   event = [UIWindowRefreshEvent alloc];
+   event = [event init];
+   event = [event autorelease];
 //   [self receiveRetainedEvent:event];
    _uninitializedFramebuffer = YES;
    _windowEventsCallback( self, event);
@@ -194,13 +198,13 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
 {
    UIWindowEvent   *event;
 
-#ifdef CALLBACK_DEBUG
-   MulleUILog("");
-#endif
+   UIOSWindowEventLog("");
 
    _windowShouldClose = YES;
 
-   event = [[[UIWindowCloseEvent alloc] init] autorelease];
+   event = [UIWindowCloseEvent alloc];
+   event = [event init];
+   event = [event autorelease];
   _windowEventsCallback( self, event);
 }
 
@@ -218,7 +222,9 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
          UIKeyStatesResync( UIInputStateGetKeyStates( &_inputState), self);
       }
       UIOSWindowEventLogVerbose( "resync: %ld keys pressed", (long) _inputState.keyStates._count);
-      event = [[[UIWindowFocusGainedEvent alloc] init] autorelease];
+      event = [UIWindowFocusGainedEvent alloc];
+      event = [event init];
+      event = [event autorelease];
    }
    else
    {
@@ -227,7 +233,9 @@ void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window,
          UIKeyStatesReset( UIInputStateGetKeyStates( &_inputState));
       }
       UIOSWindowEventLogVerbose( "reset keyboard state");
-      event = [[[UIWindowFocusLostEvent alloc] init] autorelease];
+      event = [UIWindowFocusLostEvent alloc];
+      event = [event init];
+      event = [event autorelease];
    }
    _windowEventsCallback( self, event);
 }
@@ -461,25 +469,12 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
 //  _otherRetainedEventsCallback( self, event);
 //}
 
-static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputState *state, 
-                                                              SDL_MouseButtonEvent * sdlEvent,
-                                                              CGPoint locationInWindow)
-{
-   Uint32 mouseState;
-   
-   state->timestamp         = mulle_absolutetime_now();
-   state->locationInWindow  = locationInWindow;
-   mouseState = SDL_GetMouseState(NULL, NULL);
-   state->buttonStates      = mapMouseButtons(mouseState);
-   state->keyModifiers      = os_modifierState(); 
-}
-
-
 - (void) _mouseButtonCallback:(SDL_MouseButtonEvent *) sdlEvent
 {
    UIEvent               *event;
    NSUInteger            button;
    struct UIInputState   inputState;
+   Uint32                mouseState;
 
    button = sdlEvent->button;
    switch( sdlEvent->button)
@@ -491,11 +486,20 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 
    UIOSWindowEventLog( "%td", button);
 
-   _UIInputStateInitWithSDLMouseButtonEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
+   mouseState = SDL_GetMouseState( NULL, NULL);
 
    NSLockingDo( _inputStateLock)
    {
-      _inputState = inputState;
+      _inputState.timestamp        = mulle_absolutetime_now();
+      _inputState.locationInWindow = CGPointMake( sdlEvent->x, sdlEvent->y);
+      _inputState.buttonStates     = mapMouseButtons( mouseState);
+      _inputState.keyModifiers     = os_modifierState();
+
+      // ctrl+left click -> right click (macOS convention, on by default)
+      button = UIEventMouseButtonWithModifiers( button, &_inputState.keyModifiers);
+      _inputState.buttonStates = UIEventButtonStatesWithModifiers( _inputState.buttonStates,
+                                                                   &_inputState.keyModifiers);
+      inputState = _inputState;
    }
 
    if( shouldDiscardEvent( self, UIEventTypeTouches))
@@ -530,28 +534,24 @@ static inline void  _UIInputStateInitWithSDLMouseButtonEvent( struct UIInputStat
 }
 
 
-static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputState *state, 
-                                                              SDL_MouseMotionEvent * sdlEvent,
-                                                              CGPoint locationInWindow)
-{
-   state->timestamp         = mulle_absolutetime_now();
-   state->locationInWindow  = locationInWindow;
-   state->buttonStates      = mapMouseButtons( sdlEvent->state);
-   state->keyModifiers      = os_modifierState(); 
-}
-
-
 - (void) _mouseMotionCallback:(SDL_MouseMotionEvent *) sdlEvent
 {
    UIEvent               *event;
    struct UIInputState   inputState;
 
    UIOSWindowMouseMotionEventLog( "%d, %d", sdlEvent->x, sdlEvent->y);
-   _UIInputStateInitWithSDLMouseMotionEvent( &inputState, sdlEvent, CGPointMake( sdlEvent->x, sdlEvent->y));
 
    NSLockingDo( _inputStateLock)
    {
-      _inputState = inputState;
+      _inputState.timestamp        = mulle_absolutetime_now();
+      _inputState.locationInWindow = CGPointMake( sdlEvent->x, sdlEvent->y);
+      _inputState.buttonStates     = mapMouseButtons( sdlEvent->state);
+      _inputState.keyModifiers     = os_modifierState();
+
+      // ctrl+left drag -> right drag (consistent with ctrl+click emulation)
+      _inputState.buttonStates = UIEventButtonStatesWithModifiers( _inputState.buttonStates,
+                                                                   &_inputState.keyModifiers);
+      inputState = _inputState;
    }
 
    if( shouldDiscardEvent( self, UIEventTypeMotion))
@@ -562,18 +562,6 @@ static inline void  _UIInputStateInitWithSDLMouseMotionEvent( struct UIInputStat
 
    event = [[UIMouseMotionEvent alloc] initWithInputState:&inputState];
   _otherRetainedEventsCallback( self, event);
-}
-
-
-static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState *state, 
-                                                             SDL_MouseWheelEvent * sdlEvent,
-                                                             CGPoint locationInWindow,
-                                                             int sdlButtonStates)
-{
-   state->timestamp         = mulle_absolutetime_now();
-   state->locationInWindow  = locationInWindow;
-   state->buttonStates      = mapMouseButtons( sdlButtonStates);
-   state->keyModifiers      = os_modifierState(); 
 }
 
 
@@ -606,11 +594,15 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
       scrollOffset = CGPointMake(-offset.x, -offset.y);
 
    sdlButtonStates = SDL_GetMouseState( &x, &y);
-   _UIInputStateInitWithSDLMouseWheelEvent( &inputState, sdlEvent, CGPointMake(x, y), sdlButtonStates);
 
    NSLockingDo( _inputStateLock)
    {
-      _inputState = inputState;
+      _inputState.timestamp        = mulle_absolutetime_now();
+      _inputState.locationInWindow = CGPointMake( x, y);
+      _inputState.buttonStates     = mapMouseButtons( sdlButtonStates);
+      _inputState.keyModifiers     = os_modifierState();
+
+      inputState = _inputState;
    }
 
    if( shouldDiscardEvent(self, UIEventTypeScroll))
@@ -622,17 +614,6 @@ static inline void  _UIInputStateInitWithSDLMouseWheelEvent( struct UIInputState
    event = [[UIMouseScrollEvent alloc] initWithInputState:&inputState
                                              scrollOffset:scrollOffset];
    _otherRetainedEventsCallback(self, event);
-}
-
-
-static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *state, 
-                                                           SDL_KeyboardEvent *sdlEvent,
-                                                           CGPoint locationInWindow)
-{
-   state->timestamp         = mulle_absolutetime_now();
-   state->locationInWindow  = locationInWindow;
-   state->buttonStates      = 0;
-   state->keyModifiers      = mapModifierState( sdlEvent->mod); 
 }
 
 
@@ -657,17 +638,20 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
                                       : UIEventButtonActionDown);
 
    SDL_GetMouseState( &x, &y);
-   _UIInputStateInitWithSDLKeyboardEvent( &inputState, sdlEvent, CGPointMake( x, y));
 
    NSLockingDo( _inputStateLock)
    {
+      _inputState.timestamp        = mulle_absolutetime_now();
+      _inputState.locationInWindow = CGPointMake( x, y);
+      _inputState.buttonStates     = 0;
+      _inputState.keyModifiers     = mapModifierState( sdlEvent->mod);
+
       if( action == UIEventButtonActionDown)
          UIKeyStatesHandleKeyDown( UIInputStateGetKeyStates( &_inputState), key);
       else if( action == UIEventButtonActionUp)
          UIKeyStatesHandleKeyUp( UIInputStateGetKeyStates( &_inputState), key);
 
-      inputState.keyStates = _inputState.keyStates;
-      _inputState = inputState;
+      inputState = _inputState;
    }
 
    if( shouldDiscardEvent( self, UIEventTypePresses))
@@ -682,6 +666,8 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
 }
 
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wobjc-protocol-method-implementation"
 - (NSUInteger) os_pressedKeys:(NSUInteger *) keys
                         count:(NSUInteger) count
 {
@@ -708,6 +694,7 @@ static inline void  _UIInputStateInitWithSDLKeyboardEvent( struct UIInputState *
    }
    return( n);
 }
+#pragma clang diagnostic pop
 
 @end
 

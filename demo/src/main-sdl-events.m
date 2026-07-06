@@ -37,7 +37,7 @@ static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
 
 
 
-#define HINTS  SDL_NO_CONTEXT
+#define HINTS  SDLGraphicsHintsNone
 //#define HINTS 0
 
 static UIWindowDisplayBits   renderFrame( SDLOSWindow *window)
@@ -45,7 +45,7 @@ static UIWindowDisplayBits   renderFrame( SDLOSWindow *window)
    CGPixelSize        framebufferSize;
    SDLGraphicsHints   noContext;
 
-   noContext = SDL_NO_CONTEXT;
+   noContext = SDLGraphicsHintsNone;
    if( HINTS.api != noContext.api)
    {
       framebufferSize = [window os_framebufferSize];
@@ -68,7 +68,7 @@ int   main( int argc, char *argv[])
    @autoreleasepool
    {
       //
-      // SDLOSWindow with SDL_NO_CONTEXT to only get events. Can this
+      // SDLOSWindow with SDLGraphicsHintsNone to only get events. Can this
       // work without OpenGL ? YES and NO. Linking is probably problematic
       //
       window = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0.0, 0.0, 500.0, 500.0)

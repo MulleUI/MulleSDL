@@ -15,7 +15,7 @@
 
 ## Context creation and sharing
 
-- `SDL_NO_CONTEXT` means "window with no graphics context", not "default GL context". `demo/src/main-sdl-events.m` uses it for event-only behavior.
+- `SDLGraphicsHintsNone` means "window with no graphics context", not "default GL context". `demo/src/main-sdl-events.m` uses it for event-only behavior.
 - Shared contexts inherit the first window's real version/profile. `src/SDLOSWindow.m` will warn and overwrite mismatched requested hints when a `sharingWindow:` is active.
 - On macOS, the demo explicitly combines `UIWindowOpenGLCoreProfile` and `UIWindowOpenGLForward` for the core-profile path in `demo/src/main-sdl-triangle-opengles.m`.
 - `SDLOSWindow` instances created manually are not magically reaped by app shutdown. Finalize them before `[UIApplication terminate]`, or keep them inside an autorelease pool as in `test/15-sdl/share.m`.

@@ -60,5 +60,5 @@ Generated API docs are thin here. The real local contracts are in the public hea
 ## Report with
 
 - whether the failure happened before `[app addWindow:window]`, inside `UIEventDispatchSDLEvent`, inside `displayFrameIfNeeded:`, or during `[app terminate]`
-- whether the window used `SDL_NO_CONTEXT`, `SDL_DEFAULT_CONTEXT`, or `sharingWindow:`
+- whether the window used `SDLGraphicsHintsNone`, `SDLGraphicsHintsDefault`, or `sharingWindow:`
 - whether you were reading cached info (`getOSWindowInfo:` / `getScreenInfo:`) or raw `os_` queries
