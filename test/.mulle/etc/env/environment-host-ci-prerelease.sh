@@ -1,11 +1,11 @@
 #
-# MulleSDL nodetype: ${MULLE_SDL_NODETYPE:-git}
+# MulleSDL nodetype: ${MULLE_SDL_NODETYPE:-tar}
 #
 export MULLE_SDL_NODETYPE="git"
 
 
 #
-# MulleSDL url: ${MULLE_SDL_URL:-https://github.com/MulleUI/MulleSDL.git}
+# MulleSDL url: ${MULLE_SDL_URL:-https://github.com/MulleUI/MulleSDL/archive/${MULLE_TAG}.tar.gz}
 #
 export MULLE_SDL_URL="https://github.com/MulleUI/MulleSDL.git"
 
