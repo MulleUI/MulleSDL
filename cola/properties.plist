@@ -1,0 +1,40 @@
+{
+   project =
+   {
+      description="🌐 MulleSDL provides platform windows and events";
+      domain="github";
+      language="c";
+      dialect="objc";
+      name="MulleSDL";
+      user="MulleUI";
+      repo="MulleSDL";
+      homepage="https://github.com/MulleUI/MulleSDL";
+      license="UNLICENSED";
+   };
+   dependencies =
+   (
+      {
+         description="𝄢 MulleUIApplication provides abstract classes like UIApplication and UIEvent";
+         domain="github";
+         name="MulleUIApplication";
+         repo="MulleUIApplication";
+         url="https://github.com/MulleUI/MulleUIApplication";
+         user="MulleUI";
+      },
+      {
+         description="📒 Lists mulle-objc runtime information contained in executables.";
+         domain="github";
+         name="mulle-objc-list";
+         repo="mulle-objc-list";
+         url="https://github.com/mulle-objc/mulle-objc-list";
+         user="mulle-objc";
+      },
+      {
+         domain="github";
+         name="SDL";
+         repo="SDL";
+         url="https://github.com/libsdl-org/SDL";
+         user="libsdl-org";
+      }
+   );
+}
