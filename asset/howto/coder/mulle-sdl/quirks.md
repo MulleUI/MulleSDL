@@ -1,4 +1,4 @@
-<!-- keywords: mulle-sdl quirks, main thread, refreshRate, retained events, sharingWindow, SDL3 -->
+<!-- keywords: mulle-sdl quirks, main thread, refreshRate, retained events, sharingWindow, SDL3, os_setCursorCaptured, renderGraphicsContext, discardEventsMask -->
 
 # quirks
 
@@ -12,6 +12,9 @@
 - `os_requestClose` does not close directly; it pushes an SDL close-request event into the queue.
 - Use cached window info for resize-sensitive decisions. `src/SDLOSWindow.h` and `src/SDLOSWindow+UIEvent.m` both document that raw OS frame queries can lag behind during resize.
 - `setNeedsRefresh` wakes `UIApplication` by pushing an empty SDL event. If you bypass that path, the app can sleep past your redraw request.
+- `renderGraphicsContext` is always nil. There is no SDL graphics context subclass yet.
+- `discardEventsMask` is thread-safe and can be set from any thread. Useful for filtering events during background processing.
+- While cursor is captured via `os_setCursorCaptured:`, `locationInWindow` in motion events is an unbounded virtual position, not a window-relative pixel coordinate. Use deltas between frames, not absolute values.
 
 ## Context creation and sharing
 

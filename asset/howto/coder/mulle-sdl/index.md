@@ -1,4 +1,4 @@
-<!-- keywords: mulle-sdl, SDLOSWindow, SDLOSScreen, SDLOSGamepad, UIApplication, UIEvent -->
+<!-- keywords: mulle-sdl, SDLOSWindow, SDLOSScreen, SDLOSGamepad, UIApplication, UIEvent, frameCallback, sharingWindow, displayFrameIfNeeded -->
 
 # mulle-sdl
 

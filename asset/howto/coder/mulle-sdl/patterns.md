@@ -1,4 +1,4 @@
-<!-- keywords: mulle-sdl patterns, frameCallback, SDLGraphicsHintsNone, sharingWindow, screenAtIndex, gamepadAtOSIndex -->
+<!-- keywords: mulle-sdl patterns, frameCallback, SDLGraphicsHintsNone, sharingWindow, screenAtIndex, gamepadAtOSIndex, os_setCursorCaptured -->
 
 # patterns
 
@@ -160,3 +160,30 @@ if( gamepad)
 ```
 
 The polling side is main-thread-only in `src/SDLOSGamepad.h`; the copied snapshot is the safe value to pass around afterward.
+
+## Capture cursor for relative mouse input
+
+`os_setCursorCaptured:` hides the cursor and enables unbounded virtual movement. Read motion deltas, not absolute location:
+
+```objective-c
+[window os_setCursorCaptured:YES];
+```
+
+While captured, `locationInWindow` in mouse-motion events is a virtual unbounded position. Track cumulative motion by summing deltas from each event:
+
+```objective-c
+static void   otherRetainedEventsCallback( SDLOSWindow *window, UIEvent *event)
+{
+   if( [event eventType] == UIEventTypeMouse)
+   {
+      UIMouseEvent   *me = (UIMouseEvent *) event;
+      CGPoint        delta;
+
+      delta = [me delta];
+      // accumulate delta.x, delta.y for camera/rotation
+   }
+   [event release];
+}
+```
+
+`src/SDLOSWindow.h` documents the virtual position caveat. Call `os_setCursorCaptured:NO` to restore normal cursor behavior.
