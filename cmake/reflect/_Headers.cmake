@@ -61,5 +61,6 @@ src/SDLOSScreen.h
 src/SDLOSWindow+UIEvent.h
 src/SDLOSWindow.h
 src/reflect/_MulleSDL-include-public.h
+src/reflect/_MulleSDL-versioncheck.h
 )
 

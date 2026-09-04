@@ -1,11 +1,7 @@
 
-# MulleSDL
-
-#### 🌐 MulleSDL provides platform windows and events
-
 This is an Objective-C wrapper around SDL2 to provide windows and events.
 It provides the meat and potatoes code for **UIEvent** and **UIApplication**
-through categories. **UIWindow** owns one more more **SDLOSWindows**.
+through categories. **UIWindow** owns one or more **SDLOSWindows**.
 
 The SDL window object is **SDLOSWindow**. Each SDLOSWindow has a graphics
 context, that will be later used by a CGContext.
@@ -13,7 +9,7 @@ context, that will be later used by a CGContext.
 
 > ### MEMO
 >
-> 1. MulleSDL is a little behind MulleGLFW usually.
+> 1. MulleSDL usually lags behind MulleGLFW in testing and robustness.
 >
 > 2. To build SDL2 with configure say:
 >

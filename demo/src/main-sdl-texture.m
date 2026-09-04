@@ -253,7 +253,7 @@ int   main( int argc, char *argv[])
       window = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0.0, 0.0, 500.0, 500.0)
                                     titleUTF8String:"Demo"
                                           styleMask:UIWindowOpenGLDeprecated|UIWindowStyleResizable
-                                      graphicsHints:0] autorelease];
+                                      graphicsHints:(SDLGraphicsHints) { 0 }] autorelease];
 //    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 //    glutInitWindowSize(500, 500);
 //    glutCreateWindow("Demo");

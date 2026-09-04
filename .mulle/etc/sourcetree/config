@@ -1,3 +1,4 @@
+craftinfo/SDL-craftinfo;local;no-delete,no-header,no-link,no-share,no-subproject,no-update;ED2C0E0A-1EA0-44A4-AC94-252B7D4679D2;;;;;
 GL;none;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-platform-windows,no-update;386CADBC-EE5B-469D-972A-5C57F2A5F29C;GL;${GL_BRANCH};;;include=GL/glext.h
 GLU;none;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-platform-windows,no-update;04793114-1EF8-4F43-A0CA-F22286C4CDAC;GLU;${GLU_BRANCH};;;
 X11;none;no-all-load,no-build,no-delete,no-dependency,no-fs,no-header,no-import,no-platform-darwin,no-platform-windows,no-update;ADBF1328-ECAE-4B6B-884A-43DE1C5F3A6C;X11;${X11_BRANCH};;;

@@ -22,20 +22,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "GL")
    else()
       if( NOT GL_LIBRARY)
-         find_library( GL_LIBRARY NAMES
-            GL
-         )
+         foreach( _TMP_GL_LIBRARY_TARGET GL)
+            if( TARGET ${_TMP_GL_LIBRARY_TARGET})
+               set( GL_LIBRARY ${_TMP_GL_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT GL_LIBRARY)
+            find_library( GL_LIBRARY NAMES
+               GL
+            )
+         endif()
          message( STATUS "GL_LIBRARY is ${GL_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( GL_LIBRARY)
+      endif()
+      if( GL_LIBRARY)
             #
             # Add GL_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark GL no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${GL_LIBRARY})
+            if( NOT ${GL_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${GL_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -78,10 +85,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_GL_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark GL no-require-link`
-            message( SEND_ERROR "GL_LIBRARY was not found in GL")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark GL no-require-link`
+         message( SEND_ERROR "GL_LIBRARY was not found in GL")
       endif()
    endif()
 endif()
@@ -98,20 +104,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "GLU")
    else()
       if( NOT GLU_LIBRARY)
-         find_library( GLU_LIBRARY NAMES
-            GLU
-         )
+         foreach( _TMP_GLU_LIBRARY_TARGET GLU)
+            if( TARGET ${_TMP_GLU_LIBRARY_TARGET})
+               set( GLU_LIBRARY ${_TMP_GLU_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT GLU_LIBRARY)
+            find_library( GLU_LIBRARY NAMES
+               GLU
+            )
+         endif()
          message( STATUS "GLU_LIBRARY is ${GLU_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( GLU_LIBRARY)
+      endif()
+      if( GLU_LIBRARY)
             #
             # Add GLU_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark GLU no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${GLU_LIBRARY})
+            if( NOT ${GLU_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${GLU_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -154,10 +167,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_GLU_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark GLU no-require-link`
-            message( SEND_ERROR "GLU_LIBRARY was not found in GLU")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark GLU no-require-link`
+         message( SEND_ERROR "GLU_LIBRARY was not found in GLU")
       endif()
    endif()
 endif()
@@ -174,20 +186,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "X11")
    else()
       if( NOT X11_LIBRARY)
-         find_library( X11_LIBRARY NAMES
-            X11
-         )
+         foreach( _TMP_X11_LIBRARY_TARGET X11)
+            if( TARGET ${_TMP_X11_LIBRARY_TARGET})
+               set( X11_LIBRARY ${_TMP_X11_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT X11_LIBRARY)
+            find_library( X11_LIBRARY NAMES
+               X11
+            )
+         endif()
          message( STATUS "X11_LIBRARY is ${X11_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( X11_LIBRARY)
+      endif()
+      if( X11_LIBRARY)
             #
             # Add X11_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark X11 no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${X11_LIBRARY})
+            if( NOT ${X11_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${X11_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -230,10 +249,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_X11_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark X11 no-require-link`
-            message( SEND_ERROR "X11_LIBRARY was not found in X11")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark X11 no-require-link`
+         message( SEND_ERROR "X11_LIBRARY was not found in X11")
       endif()
    endif()
 endif()
@@ -250,20 +268,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xrandr")
    else()
       if( NOT XRANDR_LIBRARY)
-         find_library( XRANDR_LIBRARY NAMES
-            Xrandr
-         )
+         foreach( _TMP_XRANDR_LIBRARY_TARGET Xrandr)
+            if( TARGET ${_TMP_XRANDR_LIBRARY_TARGET})
+               set( XRANDR_LIBRARY ${_TMP_XRANDR_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XRANDR_LIBRARY)
+            find_library( XRANDR_LIBRARY NAMES
+               Xrandr
+            )
+         endif()
          message( STATUS "XRANDR_LIBRARY is ${XRANDR_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XRANDR_LIBRARY)
+      endif()
+      if( XRANDR_LIBRARY)
             #
             # Add XRANDR_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xrandr no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XRANDR_LIBRARY})
+            if( NOT ${XRANDR_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XRANDR_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -306,10 +331,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XRANDR_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xrandr no-require-link`
-            message( SEND_ERROR "XRANDR_LIBRARY was not found in Xrandr")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xrandr no-require-link`
+         message( SEND_ERROR "XRANDR_LIBRARY was not found in Xrandr")
       endif()
    endif()
 endif()
@@ -326,20 +350,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xxf86vm")
    else()
       if( NOT XXF86VM_LIBRARY)
-         find_library( XXF86VM_LIBRARY NAMES
-            Xxf86vm
-         )
+         foreach( _TMP_XXF86VM_LIBRARY_TARGET Xxf86vm)
+            if( TARGET ${_TMP_XXF86VM_LIBRARY_TARGET})
+               set( XXF86VM_LIBRARY ${_TMP_XXF86VM_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XXF86VM_LIBRARY)
+            find_library( XXF86VM_LIBRARY NAMES
+               Xxf86vm
+            )
+         endif()
          message( STATUS "XXF86VM_LIBRARY is ${XXF86VM_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XXF86VM_LIBRARY)
+      endif()
+      if( XXF86VM_LIBRARY)
             #
             # Add XXF86VM_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xxf86vm no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XXF86VM_LIBRARY})
+            if( NOT ${XXF86VM_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XXF86VM_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -382,10 +413,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XXF86VM_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xxf86vm no-require-link`
-            message( SEND_ERROR "XXF86VM_LIBRARY was not found in Xxf86vm")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xxf86vm no-require-link`
+         message( SEND_ERROR "XXF86VM_LIBRARY was not found in Xxf86vm")
       endif()
    endif()
 endif()
@@ -402,20 +432,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xinerama")
    else()
       if( NOT XINERAMA_LIBRARY)
-         find_library( XINERAMA_LIBRARY NAMES
-            Xinerama
-         )
+         foreach( _TMP_XINERAMA_LIBRARY_TARGET Xinerama)
+            if( TARGET ${_TMP_XINERAMA_LIBRARY_TARGET})
+               set( XINERAMA_LIBRARY ${_TMP_XINERAMA_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XINERAMA_LIBRARY)
+            find_library( XINERAMA_LIBRARY NAMES
+               Xinerama
+            )
+         endif()
          message( STATUS "XINERAMA_LIBRARY is ${XINERAMA_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XINERAMA_LIBRARY)
+      endif()
+      if( XINERAMA_LIBRARY)
             #
             # Add XINERAMA_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xinerama no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XINERAMA_LIBRARY})
+            if( NOT ${XINERAMA_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XINERAMA_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -458,10 +495,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XINERAMA_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xinerama no-require-link`
-            message( SEND_ERROR "XINERAMA_LIBRARY was not found in Xinerama")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xinerama no-require-link`
+         message( SEND_ERROR "XINERAMA_LIBRARY was not found in Xinerama")
       endif()
    endif()
 endif()
@@ -478,20 +514,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xcursor")
    else()
       if( NOT XCURSOR_LIBRARY)
-         find_library( XCURSOR_LIBRARY NAMES
-            Xcursor
-         )
+         foreach( _TMP_XCURSOR_LIBRARY_TARGET Xcursor)
+            if( TARGET ${_TMP_XCURSOR_LIBRARY_TARGET})
+               set( XCURSOR_LIBRARY ${_TMP_XCURSOR_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XCURSOR_LIBRARY)
+            find_library( XCURSOR_LIBRARY NAMES
+               Xcursor
+            )
+         endif()
          message( STATUS "XCURSOR_LIBRARY is ${XCURSOR_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XCURSOR_LIBRARY)
+      endif()
+      if( XCURSOR_LIBRARY)
             #
             # Add XCURSOR_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xcursor no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XCURSOR_LIBRARY})
+            if( NOT ${XCURSOR_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XCURSOR_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -534,10 +577,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XCURSOR_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xcursor no-require-link`
-            message( SEND_ERROR "XCURSOR_LIBRARY was not found in Xcursor")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xcursor no-require-link`
+         message( SEND_ERROR "XCURSOR_LIBRARY was not found in Xcursor")
       endif()
    endif()
 endif()
@@ -554,20 +596,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xext")
    else()
       if( NOT XEXT_LIBRARY)
-         find_library( XEXT_LIBRARY NAMES
-            Xext
-         )
+         foreach( _TMP_XEXT_LIBRARY_TARGET Xext)
+            if( TARGET ${_TMP_XEXT_LIBRARY_TARGET})
+               set( XEXT_LIBRARY ${_TMP_XEXT_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XEXT_LIBRARY)
+            find_library( XEXT_LIBRARY NAMES
+               Xext
+            )
+         endif()
          message( STATUS "XEXT_LIBRARY is ${XEXT_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XEXT_LIBRARY)
+      endif()
+      if( XEXT_LIBRARY)
             #
             # Add XEXT_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xext no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XEXT_LIBRARY})
+            if( NOT ${XEXT_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XEXT_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -610,10 +659,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XEXT_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xext no-require-link`
-            message( SEND_ERROR "XEXT_LIBRARY was not found in Xext")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xext no-require-link`
+         message( SEND_ERROR "XEXT_LIBRARY was not found in Xext")
       endif()
    endif()
 endif()
@@ -630,20 +678,27 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
       list( APPEND OS_SPECIFIC_LIBRARIES "Xfixes")
    else()
       if( NOT XFIXES_LIBRARY)
-         find_library( XFIXES_LIBRARY NAMES
-            Xfixes
-         )
+         foreach( _TMP_XFIXES_LIBRARY_TARGET Xfixes)
+            if( TARGET ${_TMP_XFIXES_LIBRARY_TARGET})
+               set( XFIXES_LIBRARY ${_TMP_XFIXES_LIBRARY_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT XFIXES_LIBRARY)
+            find_library( XFIXES_LIBRARY NAMES
+               Xfixes
+            )
+         endif()
          message( STATUS "XFIXES_LIBRARY is ${XFIXES_LIBRARY}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( XFIXES_LIBRARY)
+      endif()
+      if( XFIXES_LIBRARY)
             #
             # Add XFIXES_LIBRARY to OS_SPECIFIC_LIBRARIES list.
             # Disable with: `mulle-sourcetree mark Xfixes no-cmake-add`
             #
-            list( APPEND OS_SPECIFIC_LIBRARIES ${XFIXES_LIBRARY})
+            if( NOT ${XFIXES_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+               list( APPEND OS_SPECIFIC_LIBRARIES ${XFIXES_LIBRARY})
+            endif()
             #
             # Inherit information from dependency.
             # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -686,10 +741,9 @@ if( NOT (${CMAKE_SYSTEM_NAME} MATCHES "Darwin" OR ${CMAKE_SYSTEM_NAME} MATCHES "
                   message( STATUS "${_TMP_XFIXES_DIR} not found")
                endif()
             endforeach()
-         else()
-            # Disable with: `mulle-sourcetree mark Xfixes no-require-link`
-            message( SEND_ERROR "XFIXES_LIBRARY was not found in Xfixes")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Xfixes no-require-link`
+         message( SEND_ERROR "XFIXES_LIBRARY was not found in Xfixes")
       endif()
    endif()
 endif()
@@ -705,20 +759,27 @@ if( COLLECT_OS_SPECIFIC_LIBRARIES_AS_NAMES)
    list( APPEND OS_SPECIFIC_LIBRARIES "m")
 else()
    if( NOT M_LIBRARY)
-      find_library( M_LIBRARY NAMES
-         m
-      )
+      foreach( _TMP_M_LIBRARY_TARGET m)
+         if( TARGET ${_TMP_M_LIBRARY_TARGET})
+            set( M_LIBRARY ${_TMP_M_LIBRARY_TARGET})
+            break()
+         endif()
+      endforeach()
+      if( NOT M_LIBRARY)
+         find_library( M_LIBRARY NAMES
+            m
+         )
+      endif()
       message( STATUS "M_LIBRARY is ${M_LIBRARY}")
-      #
-      # The order looks ascending, but due to the way this file is read
-      # it ends up being descending, which is what we need.
-      #
-      if( M_LIBRARY)
+   endif()
+   if( M_LIBRARY)
          #
          # Add M_LIBRARY to OS_SPECIFIC_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark m no-cmake-add`
          #
-         list( APPEND OS_SPECIFIC_LIBRARIES ${M_LIBRARY})
+         if( NOT ${M_LIBRARY} IN_LIST OS_SPECIFIC_LIBRARIES)
+            list( APPEND OS_SPECIFIC_LIBRARIES ${M_LIBRARY})
+         endif()
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -761,10 +822,9 @@ else()
                message( STATUS "${_TMP_M_DIR} not found")
             endif()
          endforeach()
-      else()
-         # Disable with: `mulle-sourcetree mark m no-require-link`
-         message( SEND_ERROR "M_LIBRARY was not found in m")
-      endif()
+   else()
+      # Disable with: `mulle-sourcetree mark m no-require-link`
+      message( SEND_ERROR "M_LIBRARY was not found in m")
    endif()
 endif()
 
@@ -780,25 +840,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "Cocoa")
    else()
       if( NOT COCOA_FRAMEWORK)
-         find_library( COCOA_FRAMEWORK NAMES
-            Cocoa
-         )
+         foreach( _TMP_COCOA_FRAMEWORK_TARGET Cocoa)
+            if( TARGET ${_TMP_COCOA_FRAMEWORK_TARGET})
+               set( COCOA_FRAMEWORK ${_TMP_COCOA_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT COCOA_FRAMEWORK)
+            find_library( COCOA_FRAMEWORK NAMES
+               Cocoa
+            )
+         endif()
          message( STATUS "COCOA_FRAMEWORK is ${COCOA_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( COCOA_FRAMEWORK)
+      endif()
+      if( COCOA_FRAMEWORK)
             #
             # Add COCOA_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark Cocoa no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${COCOA_FRAMEWORK})
+            if( NOT ${COCOA_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${COCOA_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark Cocoa no-require-link`
-            message( SEND_ERROR "COCOA_FRAMEWORK was not found in Cocoa")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Cocoa no-require-link`
+         message( SEND_ERROR "COCOA_FRAMEWORK was not found in Cocoa")
       endif()
    endif()
 endif()
@@ -815,25 +881,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "IOKit")
    else()
       if( NOT IO_KIT_FRAMEWORK)
-         find_library( IO_KIT_FRAMEWORK NAMES
-            IOKit
-         )
+         foreach( _TMP_IO_KIT_FRAMEWORK_TARGET IOKit)
+            if( TARGET ${_TMP_IO_KIT_FRAMEWORK_TARGET})
+               set( IO_KIT_FRAMEWORK ${_TMP_IO_KIT_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT IO_KIT_FRAMEWORK)
+            find_library( IO_KIT_FRAMEWORK NAMES
+               IOKit
+            )
+         endif()
          message( STATUS "IO_KIT_FRAMEWORK is ${IO_KIT_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( IO_KIT_FRAMEWORK)
+      endif()
+      if( IO_KIT_FRAMEWORK)
             #
             # Add IO_KIT_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark IOKit no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${IO_KIT_FRAMEWORK})
+            if( NOT ${IO_KIT_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${IO_KIT_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark IOKit no-require-link`
-            message( SEND_ERROR "IO_KIT_FRAMEWORK was not found in IOKit")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark IOKit no-require-link`
+         message( SEND_ERROR "IO_KIT_FRAMEWORK was not found in IOKit")
       endif()
    endif()
 endif()
@@ -850,25 +922,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "CoreFoundation")
    else()
       if( NOT CORE_FOUNDATION_FRAMEWORK)
-         find_library( CORE_FOUNDATION_FRAMEWORK NAMES
-            CoreFoundation
-         )
+         foreach( _TMP_CORE_FOUNDATION_FRAMEWORK_TARGET CoreFoundation)
+            if( TARGET ${_TMP_CORE_FOUNDATION_FRAMEWORK_TARGET})
+               set( CORE_FOUNDATION_FRAMEWORK ${_TMP_CORE_FOUNDATION_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT CORE_FOUNDATION_FRAMEWORK)
+            find_library( CORE_FOUNDATION_FRAMEWORK NAMES
+               CoreFoundation
+            )
+         endif()
          message( STATUS "CORE_FOUNDATION_FRAMEWORK is ${CORE_FOUNDATION_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( CORE_FOUNDATION_FRAMEWORK)
+      endif()
+      if( CORE_FOUNDATION_FRAMEWORK)
             #
             # Add CORE_FOUNDATION_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark CoreFoundation no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_FOUNDATION_FRAMEWORK})
+            if( NOT ${CORE_FOUNDATION_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_FOUNDATION_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark CoreFoundation no-require-link`
-            message( SEND_ERROR "CORE_FOUNDATION_FRAMEWORK was not found in CoreFoundation")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark CoreFoundation no-require-link`
+         message( SEND_ERROR "CORE_FOUNDATION_FRAMEWORK was not found in CoreFoundation")
       endif()
    endif()
 endif()
@@ -885,25 +963,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "CoreServices")
    else()
       if( NOT CORE_SERVICES_FRAMEWORK)
-         find_library( CORE_SERVICES_FRAMEWORK NAMES
-            CoreServices
-         )
+         foreach( _TMP_CORE_SERVICES_FRAMEWORK_TARGET CoreServices)
+            if( TARGET ${_TMP_CORE_SERVICES_FRAMEWORK_TARGET})
+               set( CORE_SERVICES_FRAMEWORK ${_TMP_CORE_SERVICES_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT CORE_SERVICES_FRAMEWORK)
+            find_library( CORE_SERVICES_FRAMEWORK NAMES
+               CoreServices
+            )
+         endif()
          message( STATUS "CORE_SERVICES_FRAMEWORK is ${CORE_SERVICES_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( CORE_SERVICES_FRAMEWORK)
+      endif()
+      if( CORE_SERVICES_FRAMEWORK)
             #
             # Add CORE_SERVICES_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark CoreServices no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_SERVICES_FRAMEWORK})
+            if( NOT ${CORE_SERVICES_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_SERVICES_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark CoreServices no-require-link`
-            message( SEND_ERROR "CORE_SERVICES_FRAMEWORK was not found in CoreServices")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark CoreServices no-require-link`
+         message( SEND_ERROR "CORE_SERVICES_FRAMEWORK was not found in CoreServices")
       endif()
    endif()
 endif()
@@ -920,25 +1004,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "CoreGraphics")
    else()
       if( NOT CORE_GRAPHICS_FRAMEWORK)
-         find_library( CORE_GRAPHICS_FRAMEWORK NAMES
-            CoreGraphics
-         )
+         foreach( _TMP_CORE_GRAPHICS_FRAMEWORK_TARGET CoreGraphics)
+            if( TARGET ${_TMP_CORE_GRAPHICS_FRAMEWORK_TARGET})
+               set( CORE_GRAPHICS_FRAMEWORK ${_TMP_CORE_GRAPHICS_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT CORE_GRAPHICS_FRAMEWORK)
+            find_library( CORE_GRAPHICS_FRAMEWORK NAMES
+               CoreGraphics
+            )
+         endif()
          message( STATUS "CORE_GRAPHICS_FRAMEWORK is ${CORE_GRAPHICS_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( CORE_GRAPHICS_FRAMEWORK)
+      endif()
+      if( CORE_GRAPHICS_FRAMEWORK)
             #
             # Add CORE_GRAPHICS_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark CoreGraphics no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_GRAPHICS_FRAMEWORK})
+            if( NOT ${CORE_GRAPHICS_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${CORE_GRAPHICS_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark CoreGraphics no-require-link`
-            message( SEND_ERROR "CORE_GRAPHICS_FRAMEWORK was not found in CoreGraphics")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark CoreGraphics no-require-link`
+         message( SEND_ERROR "CORE_GRAPHICS_FRAMEWORK was not found in CoreGraphics")
       endif()
    endif()
 endif()
@@ -955,25 +1045,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "Foundation")
    else()
       if( NOT FOUNDATION_FRAMEWORK)
-         find_library( FOUNDATION_FRAMEWORK NAMES
-            Foundation
-         )
+         foreach( _TMP_FOUNDATION_FRAMEWORK_TARGET Foundation)
+            if( TARGET ${_TMP_FOUNDATION_FRAMEWORK_TARGET})
+               set( FOUNDATION_FRAMEWORK ${_TMP_FOUNDATION_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT FOUNDATION_FRAMEWORK)
+            find_library( FOUNDATION_FRAMEWORK NAMES
+               Foundation
+            )
+         endif()
          message( STATUS "FOUNDATION_FRAMEWORK is ${FOUNDATION_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( FOUNDATION_FRAMEWORK)
+      endif()
+      if( FOUNDATION_FRAMEWORK)
             #
             # Add FOUNDATION_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark Foundation no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${FOUNDATION_FRAMEWORK})
+            if( NOT ${FOUNDATION_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${FOUNDATION_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark Foundation no-require-link`
-            message( SEND_ERROR "FOUNDATION_FRAMEWORK was not found in Foundation")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark Foundation no-require-link`
+         message( SEND_ERROR "FOUNDATION_FRAMEWORK was not found in Foundation")
       endif()
    endif()
 endif()
@@ -990,25 +1086,31 @@ if( ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
       list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS "AppKit")
    else()
       if( NOT APP_KIT_FRAMEWORK)
-         find_library( APP_KIT_FRAMEWORK NAMES
-            AppKit
-         )
+         foreach( _TMP_APP_KIT_FRAMEWORK_TARGET AppKit)
+            if( TARGET ${_TMP_APP_KIT_FRAMEWORK_TARGET})
+               set( APP_KIT_FRAMEWORK ${_TMP_APP_KIT_FRAMEWORK_TARGET})
+               break()
+            endif()
+         endforeach()
+         if( NOT APP_KIT_FRAMEWORK)
+            find_library( APP_KIT_FRAMEWORK NAMES
+               AppKit
+            )
+         endif()
          message( STATUS "APP_KIT_FRAMEWORK is ${APP_KIT_FRAMEWORK}")
-         #
-         # The order looks ascending, but due to the way this file is read
-         # it ends up being descending, which is what we need.
-         #
-         if( APP_KIT_FRAMEWORK)
+      endif()
+      if( APP_KIT_FRAMEWORK)
             #
             # Add APP_KIT_FRAMEWORK to ALL_LOAD_OS_SPECIFIC_FRAMEWORKS list.
             # Disable with: `mulle-sourcetree mark AppKit no-cmake-add`
             #
-            list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${APP_KIT_FRAMEWORK})
+            if( NOT ${APP_KIT_FRAMEWORK} IN_LIST ALL_LOAD_OS_SPECIFIC_FRAMEWORKS)
+               list( APPEND ALL_LOAD_OS_SPECIFIC_FRAMEWORKS ${APP_KIT_FRAMEWORK})
+            endif()
             # intentionally left blank
-         else()
-            # Disable with: `mulle-sourcetree mark AppKit no-require-link`
-            message( SEND_ERROR "APP_KIT_FRAMEWORK was not found in AppKit")
-         endif()
+      else()
+         # Disable with: `mulle-sourcetree mark AppKit no-require-link`
+         message( SEND_ERROR "APP_KIT_FRAMEWORK was not found in AppKit")
       endif()
    endif()
 endif()
