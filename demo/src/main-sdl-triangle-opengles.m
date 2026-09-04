@@ -110,7 +110,7 @@ static const char* fragment_shader_text =
 #endif
 
 
-static void error_callback(int error, const char* description)
+static void __attribute__((unused)) error_callback(int error, const char* description)
 {
     fprintf(stderr, "SDL Error: %s\n", description);
 }
@@ -245,9 +245,6 @@ int   main( int argc, char *argv[])
    SDLOSWindow      *gWindow;
    NSUInteger        styleMask;
    int               i;
-   int               api;
-   int               vendor;
-   int               profile;
    SDLGraphicsHints  hints;
 
 #ifdef USE_GL
@@ -255,9 +252,6 @@ int   main( int argc, char *argv[])
 #else
    hints   = SDLGraphicsHintsGLES2;
 #endif
-   api     = -1;
-   vendor  = -1;
-   profile = -1;
 
    for( i = 1; i < argc; i++)
    {

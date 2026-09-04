@@ -124,7 +124,7 @@ int   main( int argc, char *argv[])
       window = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0.0, 0.0, 500.0, 500.0)
                                     titleUTF8String:"Demo"
                                           styleMask:0 // UIWindowOpenGLDeprecated
-                                      graphicsHints:0] autorelease];
+                                      graphicsHints:(SDLGraphicsHints) { 0 }] autorelease];
       assert( window);
       [window setFrameRate:frameRate];
       [window setFrameCallback:frameCallback];

@@ -1,5 +1,5 @@
 //
-//  SDLOSScreen.m
+//  SDLOSScreen.h
 //  MulleSDL
 //
 //  Copyright (c) 2022 Nat! - Mulle kybernetiK.

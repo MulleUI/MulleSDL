@@ -14,7 +14,7 @@
    dependencies =
    (
       {
-         description="𝄢 MulleUIApplication provides abstract classes like UIApplication and UIEvent";
+         description="🛖 MulleUIApplication provides abstract classes like UIApplication and UIEvent";
          domain="github";
          name="MulleUIApplication";
          repo="MulleUIApplication";
@@ -30,6 +30,7 @@
          user="mulle-objc";
       },
       {
+         description="🪟 SDL2 windowing library (C)";
          domain="github";
          name="SDL";
          repo="SDL";

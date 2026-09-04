@@ -66,10 +66,10 @@ Do one-time GL setup between `os_activateGraphicsContext` and `os_deactivateGrap
 If you only want platform events, pass `SDLGraphicsHintsNone` and install both callback families:
 
 ```objective-c
-window = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0, 0, 500, 500)
-                              titleUTF8String:"Demo"
-                                    styleMask:UIWindowStyleResizable
-                                graphicsHints:SDLGraphicsHintsNone] autorelease];
+window = [SDLOSWindow windowWithFrame:CGRectMake( 0, 0, 500, 500)
+                       titleUTF8String:"Demo"
+                             styleMask:UIWindowStyleResizable
+                         graphicsHints:SDLGraphicsHintsNone];
 
 [window setWindowEventsCallback:receiveWindowEvents];
 [window setOtherRetainedEventsCallback:otherRetainedEventsCallback];
@@ -113,15 +113,15 @@ See `demo/src/main-sdl-texture.m`. This keeps redraw decisions inside the window
 The local sharing test keeps the first window alive, then passes it as `sharingWindow:` when building the second:
 
 ```objective-c
-window0 = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 0, 0, 128, 128)
-                               titleUTF8String:"Foo"
-                                     styleMask:UIWindowStyleBare|UIWindowStyleHidden] autorelease];
+window0 = [SDLOSWindow windowWithFrame:CGRectMake( 0, 0, 128, 128)
+                        titleUTF8String:"Foo"
+                              styleMask:UIWindowStyleBare|UIWindowStyleHidden];
 
-window1 = [[[SDLOSWindow alloc] initWithFrame:CGRectMake( 128, 0, 128, 128)
-                               titleUTF8String:"Bar"
-                                     styleMask:UIWindowStyleBare|UIWindowStyleHidden
-                                 graphicsHints:SDLGraphicsHintsDefault
-                                 sharingWindow:window0] autorelease];
+window1 = [SDLOSWindow windowWithFrame:CGRectMake( 128, 0, 128, 128)
+                        titleUTF8String:"Bar"
+                              styleMask:UIWindowStyleBare|UIWindowStyleHidden
+                          graphicsHints:SDLGraphicsHintsDefault
+                          sharingWindow:window0];
 ```
 
 Use `test/15-sdl/share.m` as the local reference shape.

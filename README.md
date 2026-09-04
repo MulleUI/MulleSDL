@@ -1,15 +1,13 @@
 # MulleSDL
 
-#### 🌐 MulleSDL provides platform windows and events
-
-
-# MulleSDL
+Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
 
 #### 🌐 MulleSDL provides platform windows and events
+
 
 This is an Objective-C wrapper around SDL2 to provide windows and events.
 It provides the meat and potatoes code for **UIEvent** and **UIApplication**
-through categories. **UIWindow** owns one more more **SDLOSWindows**.
+through categories. **UIWindow** owns one or more **SDLOSWindows**.
 
 The SDL window object is **SDLOSWindow**. Each SDLOSWindow has a graphics
 context, that will be later used by a CGContext.
@@ -17,7 +15,7 @@ context, that will be later used by a CGContext.
 
 > ### MEMO
 >
-> 1. MulleSDL is a little behind MulleGLFW usually.
+> 1. MulleSDL usually lags behind MulleGLFW in testing and robustness.
 >
 > 2. To build SDL2 with configure say:
 >
@@ -36,6 +34,54 @@ context, that will be later used by a CGContext.
 
 
 
+## Documentation & Guides
+
+* [API Summary](asset/dox/api/toc)
+* [Coder Guide](asset/howto/coder/mulle-sdl)
+* [Debugger Guide](asset/howto/debugger/mulle-sdl)
+* [Verifier Guide](asset/howto/verifier/mulle-sdl)
+
+## Usage
+
+`SDLOSWindow` is the concrete OS window wrapping a native SDL2 window. A
+`UIWindow` owns one or more of them and routes their events into the
+responder chain:
+
+``` objc
+#import <MulleSDL/MulleSDL.h>
+
+int  main( void)
+{
+   SDLOSWindow  *window;
+
+   window = [SDLOSWindow windowWithFrame:CGRectMake( 0.0, 0.0, 320.0, 240.0)
+                         titleUTF8String:"Hello, MulleSDL"
+                               styleMask:UIWindowStyleResizable];
+
+   [window os_show];
+   [window os_setSwapInterval:1];             // sync buffer swaps to the monitor
+   [window os_setTitleUTF8String:"A better title"];
+
+   fprintf( stderr, "framebuffer %tdx%td\n",
+                   [window os_framebufferSize].width,
+                   [window os_framebufferSize].height);
+
+   [window os_destroyWindow];
+   return( 0);
+}
+```
+
+MulleUIOS selects the window system, renderer and backend at build time; see
+its [sourcetree configs](//github.com/MulleUI/MulleUIOS).
+
+## Build the demo
+
+The `demo/` folder is a [mulle-sde](//github.com/mulle-sde) project:
+
+``` sh
+cd demo
+mulle-sde craft
+```
 
 
 ### You are here
@@ -80,9 +126,9 @@ Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [MulleUIApplication](https://github.com/MulleUI/MulleUIApplication)             | 𝄢 MulleUIApplication provides abstract classes like UIApplication and UIEvent
+| [MulleUIApplication](https://github.com/MulleUI/MulleUIApplication)             | 🛖 MulleUIApplication provides abstract classes like UIApplication and UIEvent
 | [mulle-objc-list](https://github.com/mulle-objc/mulle-objc-list)             | 📒 Lists mulle-objc runtime information contained in executables.
-| [SDL](https://github.com/libsdl-org/SDL)             | 
+| [SDL](https://github.com/libsdl-org/SDL)             | 🪟 SDL2 windowing library (C)
 
 Download the latest [tar](https://github.com/MulleUI/MulleSDL/archive/refs/tags/latest.tar.gz) or [zip](https://github.com/MulleUI/MulleSDL/archive/refs/tags/latest.zip) archive and unpack it.
 
