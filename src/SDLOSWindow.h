@@ -367,5 +367,7 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 @end
 
 
+MULLE_SDL_GLOBAL
 void   SDLOSWindowEventDefaultCallback( SDLOSWindow *window, UIWindowEvent *event);
+MULLE_SDL_GLOBAL
 void   SDLOSWindowRetainedEventDefaultCallback( SDLOSWindow *window, UIEvent *retainedEvent);

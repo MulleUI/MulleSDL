@@ -56,6 +56,7 @@
 
 @end
 
+MULLE_SDL_GLOBAL
 void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent);
 
 
