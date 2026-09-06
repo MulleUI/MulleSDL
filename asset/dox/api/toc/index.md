@@ -129,8 +129,8 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 - `typedef void (*SDLOSWindowRetainedEventCallback_t)(SDLOSWindow *window, UIEvent *retainedEvent)` - Input event callback (event is retained, must be released by callback)
 
 **Default Callbacks:**
-- `void SDLOSWindowEventDefaultCallback(SDLOSWindow *window, UIWindowEvent *event)` - Forwards to `windowEventsReceiver`
-- `void SDLOSWindowRetainedEventDefaultCallback(SDLOSWindow *window, UIEvent *retainedEvent)` - Forwards to `eventsReceiver`
+- `MULLE_SDL_GLOBAL void SDLOSWindowEventDefaultCallback(SDLOSWindow *window, UIWindowEvent *event)` - Forwards to `windowEventsReceiver` (exported with `MULLE_SDL_GLOBAL`, a `MULLE_C_GLOBAL`/`extern` visibility macro)
+- `MULLE_SDL_GLOBAL void SDLOSWindowRetainedEventDefaultCallback(SDLOSWindow *window, UIEvent *retainedEvent)` - Forwards to `eventsReceiver` (exported with `MULLE_SDL_GLOBAL`)
 
 ### 3.2. `SDLOSWindow+UIEvent.h` - Event Handling Category
 
@@ -151,7 +151,7 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 - `NSUInteger mapMouseButtons(int sdlState)` - Convert SDL mouse button state to UIEvent button flags
 
 **Global Function:**
-- `void UIEventDispatchSDLEvent(SDL_Event *sdlEvent)` - Dispatch SDL event to appropriate window
+- `MULLE_SDL_GLOBAL void UIEventDispatchSDLEvent(SDL_Event *sdlEvent)` - Dispatch SDL event to appropriate window (exported with `MULLE_SDL_GLOBAL`)
 
 ### 3.3. `SDLOSScreen.h` - Screen/Monitor Information
 
