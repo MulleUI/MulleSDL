@@ -1,7 +1,7 @@
 {
    project =
    {
-      description="🌐 MulleSDL provides platform windows and events";
+      description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
       domain="github";
       language="c";
       dialect="objc";
@@ -14,7 +14,7 @@
    dependencies =
    (
       {
-         description="🛖 MulleUIApplication provides abstract classes like UIApplication and UIEvent";
+         description="Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.";
          domain="github";
          name="MulleUIApplication";
          repo="MulleUIApplication";
@@ -30,7 +30,6 @@
          user="mulle-objc";
       },
       {
-         description="🪟 SDL2 windowing library (C)";
          domain="github";
          name="SDL";
          repo="SDL";
