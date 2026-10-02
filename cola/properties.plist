@@ -6,6 +6,7 @@
       language="c";
       dialect="objc";
       name="MulleSDL";
+      version="0.1.0";
       user="MulleUI";
       repo="MulleSDL";
       homepage="https://github.com/MulleUI/MulleSDL";
