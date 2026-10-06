@@ -1,0 +1,95 @@
+# Valgrind suppressions for MulleSDL tests.
+#
+# All of these match only call stacks that pass through the vendor graphics
+# libraries named below, so leaks/errors originating in MulleSDL, the
+# Objective-C runtime or the tests themselves are still reported.
+#
+# Rationale: every available GL backend leaks a little EGL/driver state that
+# is not reclaimed by eglTerminate/SDL_GL_DeleteContext (NVIDIA proprietary,
+# Mesa EGL/llvmpipe and OSMesa alike), and the NVIDIA Wayland EGL layer issues
+# write() syscalls that valgrind cannot model. Same class as suppressed in
+# MulleUIOS and MulleGLFW.
+
+# --- NVIDIA proprietary EGL driver -----------------------------------------
+
+{
+   mulle-sdl-nvidia-egl-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libEGL_nvidia.so*
+   ...
+}
+
+{
+   mulle-sdl-nvidia-egl-wayland-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libnvidia-egl-wayland.so*
+   ...
+}
+
+{
+   mulle-sdl-nvidia-other-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libnvidia-*.so*
+   ...
+}
+
+# libdbus allocations pulled in through the NVIDIA EGL Wayland layer. The
+# nvidia driver frames below dbus_bus_register are unattributed ("???") because
+# the vendor library is dlclosed before valgrind generates the leak report, so
+# this suppression matches the (attributed) dbus bus-registration call chain.
+{
+   mulle-sdl-nvidia-dbus-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   fun:calloc
+   ...
+   fun:dbus_bus_register
+   ...
+}
+
+# NVIDIA EGL Wayland layer issues write() syscalls valgrind cannot model
+{
+   mulle-sdl-nvidia-egl-wayland-write
+   Memcheck:Param
+   write(buf)
+   ...
+   obj:*/libnvidia-egl-wayland.so*
+   ...
+}
+
+# --- Mesa software EGL (llvmpipe) / gallium --------------------------------
+
+{
+   mulle-sdl-mesa-egl-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libEGL_mesa.so*
+   ...
+}
+
+{
+   mulle-sdl-mesa-gallium-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libgallium*.so*
+   ...
+}
+
+# --- OSMesa software rendering ---------------------------------------------
+
+{
+   mulle-sdl-osmesa-leak
+   Memcheck:Leak
+   match-leak-kinds: definite,possible
+   ...
+   obj:*/libOSMesa.so*
+   ...
+}

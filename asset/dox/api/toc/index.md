@@ -222,7 +222,7 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 **Purpose:** The main import header for the MulleSDL library. Includes all public headers and defines the library version.
 
 **Version Define:**
-- `#define MULLE_SDL_VERSION  ((0 << 20) | (0 << 8) | 1)` - Major/Minor/Patch version of MulleSDL (currently 0.0.1)
+- `#define MULLE_SDL_VERSION  ((0UL << 20) | (2 << 8) | 0)` - Major/Minor/Patch version of MulleSDL (currently 0.2.0)
 
 ### 3.6. `UIApplication+SDL.m` - SDL Integration Category
 
