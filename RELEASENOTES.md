@@ -3,6 +3,10 @@
 
 
 
+
+
+
+
 * fallback include/lib/Frameworks paths are now only added for pieces the primary configuration does not provide, so a build no longer picks up duplicated headers or libraries belonging to the host or another architecture
 * ``mulle_append_unique_existing_path`` now appends only directories that actually exist
 * added valgrind suppressions for the NVIDIA, Mesa and OSMesa GL drivers so the test suite runs clean under valgrind
