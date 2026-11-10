@@ -148,8 +148,16 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 //
 @interface SDLOSWindow : NSObject < UIWindow, UIOSWindow>
 {
-   void                     *_window;    // SDLwindow handle
+      void                     *_window;    // SDLwindow handle
    void                     *_context;   // SDL_GLContext
+
+   void                     *_softwarePixels;
+   NSUInteger               _softwarePixelCapacity;
+   int                      _softwareWidth;
+   int                      _softwareHeight;
+   NSThread                 *_softwareThread;
+
+
 #ifdef MULLE_CG_BACKEND_D3D11
    void                     *_renderer;  // SDL_Renderer (D3D11)
    void                     *_d3d11Device;
@@ -236,6 +244,8 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
                        styleMask:(NSUInteger) styleMask
                    graphicsHints:(SDLGraphicsHints) graphicsHints;
 
++ (BOOL) usesSoftwareGLES2;
+
 + (instancetype) windowWithFrame:(CGRect) frame
                  titleUTF8String:(char *) title
                        styleMask:(NSUInteger) styleMask;
@@ -321,6 +331,11 @@ typedef void   (*SDLOSWindowRetainedEventCallback_t)( SDLOSWindow *window, UIEve
 - (void) os_deactivateGraphicsContext     MULLE_OBJC_THREADSAFE_METHOD;
 - (BOOL) os_tryActivateGraphicsContext    MULLE_OBJC_THREADSAFE_METHOD;
 - (void) os_swapBuffers                            MULLE_OBJC_THREADSAFE_METHOD;
+
+// Present a CPU-rendered RGBA frame (top row first) to the window surface.
+// This is the software path used when the window has no GL context.
+- (BOOL) os_presentRGBABytes:(void *) bytes
+                        size:(CGPixelSize) size MULLE_OBJC_THREADSAFE_METHOD;
 
 // This method can be called from any thread
 - (void) os_requestClose                           MULLE_OBJC_THREADSAFE_METHOD;

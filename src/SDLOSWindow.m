@@ -38,8 +38,49 @@
 
 #import "SDLOSWindow+UIEvent.h"
 
+#if defined( MULLE_SDL_USE_SOFTGLES2)
+# include <mulle-aex-gl/gl_es2_impl.h>
+# define HAVE_MULLE_AEX_GL 1
+#endif
+
 #ifdef MULLE_CG_BACKEND_D3D11
 # define SDLOSWindowD3D11API  4
+#endif
+
+
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+static int   aex_window_init( SDLOSWindow *self, int *width, int *height)
+{
+   struct UIOSWindowInfo   info;
+   CGPixelSize             size;
+   int                     h;
+   int                     rc;
+   int                     w;
+
+   [self getOSWindowInfo:&info];
+   size = UIOSWindowInfoGetFramebufferSize( &info);
+
+   w = (int) size.width;
+   h = (int) size.height;
+   if( w < 1 || h < 1)
+      return( -1);
+
+   if( w == *width && h == *height)
+      return( 0);
+
+   rc = aex_gl_es2_context_init( 32, 16, 32, w, h);
+   if( rc)
+   {
+      mulle_fprintf( stderr, "aex_gl_es2_context_init failed: %d\n", rc);
+      *width  = 0;
+      *height = 0;
+      return( -1);
+   }
+
+   *width  = w;
+   *height = h;
+   return( 0);
+}
 #endif
 
 
@@ -99,6 +140,16 @@ static struct
 + (void) setDebuggingFlags:(NSUInteger) flag   MULLE_OBJC_THREADSAFE_METHOD
 {
    ClassStatic._debuggingFlags = flag;
+}
+
+
++ (BOOL) usesSoftwareGLES2
+{
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   return( YES);
+#else
+   return( NO);
+#endif
 }
 
 
@@ -541,6 +592,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
 #endif
                                   ) ? YES : NO;
    _backend                     = getWindowBackend( self);
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   if( SDLGraphicsHintsGetAPI( hints) == SDLOSWindowNoAPI)
+      _backend = UIGraphicsBackendGLES2;
+#endif
    _frameCallback               = defaultFrameCallback;
    _otherRetainedEventsCallback = SDLOSWindowRetainedEventDefaultCallback;
    _scrollWheelSensitivity      = 20.0;
@@ -631,6 +686,8 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
    [_contextLock release];
    [_windowInfoLock release];
    [_inputStateLock release];
+
+   SDL_free( _softwarePixels);
 
    [super dealloc];
 }
@@ -794,6 +851,23 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       SDL_GL_MakeCurrent( _window, _context);
       _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
    }
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   else
+   {
+      if( _softwareThread != [NSThread currentThread])
+      {
+         _softwareWidth  = 0;
+         _softwareHeight = 0;
+         _softwareThread = [NSThread currentThread];
+      }
+      if( aex_window_init( self, &_softwareWidth, &_softwareHeight))
+      {
+         [_contextLock unlock];
+         return( NO);
+      }
+      _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
+   }
+#endif
    return( YES);
 }
 
@@ -810,6 +884,19 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       SDL_GL_MakeCurrent( _window, _context);
       _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
    }
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   else
+   {
+      if( _softwareThread != [NSThread currentThread])
+      {
+         _softwareWidth  = 0;
+         _softwareHeight = 0;
+         _softwareThread = [NSThread currentThread];
+      }
+      if( ! aex_window_init( self, &_softwareWidth, &_softwareHeight))
+         _mulle_atomic_pointer_write( &_atomicActiveThread, [NSThread currentThread]);
+   }
+#endif
 }
 
 
@@ -823,6 +910,10 @@ static UIGraphicsBackend  getWindowBackend( SDLOSWindow *window)
       SDL_GL_MakeCurrent( _window, NULL);
       _mulle_atomic_pointer_write( &_atomicActiveThread, NULL);
    }
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   else
+      _mulle_atomic_pointer_write( &_atomicActiveThread, NULL);
+#endif
    [_contextLock unlock];
 }
 
@@ -1042,6 +1133,57 @@ static struct
    // it'as assume that context need not be active here, but is it true ?
    assert( _window);
 
+#if defined( MULLE_SDL_USE_SOFTGLES2) && defined( HAVE_MULLE_AEX_GL)
+   if( _softwareWidth > 0 && _softwareHeight > 0)
+   {
+      unsigned char   *p0;
+      unsigned char   *p1;
+      unsigned char   tmp;
+      NSUInteger      needed;
+      int             i;
+      int             x;
+      int             y;
+
+      needed = (NSUInteger) _softwareWidth * _softwareHeight * 4;
+      if( needed > _softwarePixelCapacity)
+      {
+         p0 = SDL_realloc( _softwarePixels, needed);
+         if( ! p0)
+         {
+            mulle_fprintf( stderr, "could not allocate software framebuffer\n");
+            return;
+         }
+         _softwarePixels         = p0;
+         _softwarePixelCapacity  = needed;
+      }
+
+      aex_gl_es2_ReadPixels( 0, 0,
+                             _softwareWidth, _softwareHeight,
+                             GL_ES2_RGBA, GL_ES2_UNSIGNED_BYTE,
+                             _softwarePixels);
+
+      for( y = 0; y < _softwareHeight / 2; y++)
+         for( x = 0; x < _softwareWidth; x++)
+         {
+            p0 = (unsigned char *) _softwarePixels
+                 + ((NSUInteger) y * _softwareWidth + x) * 4;
+            p1 = (unsigned char *) _softwarePixels
+                 + ((NSUInteger) (_softwareHeight - 1 - y) * _softwareWidth + x) * 4;
+            for( i = 0; i < 4; i++)
+            {
+               tmp  = p0[ i];
+               p0[ i] = p1[ i];
+               p1[ i] = tmp;
+            }
+         }
+
+      [self os_presentRGBABytes:_softwarePixels
+                           size:CGPixelSizeMake( _softwareWidth, _softwareHeight)];
+      _lastSwapBuffersTimestamp = mulle_absolutetime_now();
+      return;
+   }
+#endif
+
    // On macOS, make sure you bind 0 to the draw framebuffer before swapping
    // the window, otherwise nothing will happen. If you aren't using
    // glBindFramebuffer(), this is the default and you won't have to do
@@ -1055,6 +1197,55 @@ static struct
          _lastSwapBuffersTimestamp = mulle_absolutetime_now();
       }
    }
+}
+
+
+- (BOOL) os_presentRGBABytes:(void *) bytes
+                        size:(CGPixelSize) size
+{
+   SDL_Surface   *destination;
+   SDL_Surface   *source;
+
+   // can be called from any thread, but normally from the render thread
+   assert( _window);
+
+   if( ! bytes || size.width < 1.0 || size.height < 1.0)
+      return( NO);
+
+   destination = SDL_GetWindowSurface( _window);
+   if( ! destination)
+   {
+      mulle_fprintf( stderr, "SDL_GetWindowSurface failed \"%s\"\n", SDL_GetError());
+      return( NO);
+   }
+
+   source = SDL_CreateSurfaceFrom( (int) size.width,
+                                   (int) size.height,
+                                   SDL_PIXELFORMAT_RGBA32,
+                                   bytes,
+                                   (int) size.width * 4);
+   if( ! source)
+   {
+      mulle_fprintf( stderr, "SDL_CreateSurfaceFrom failed \"%s\"\n", SDL_GetError());
+      return( NO);
+   }
+
+   if( ! SDL_BlitSurface( source, NULL, destination, NULL))
+   {
+      mulle_fprintf( stderr, "SDL_BlitSurface failed \"%s\"\n", SDL_GetError());
+      SDL_DestroySurface( source);
+      return( NO);
+   }
+
+   SDL_DestroySurface( source);
+
+   if( ! SDL_UpdateWindowSurface( _window))
+   {
+      mulle_fprintf( stderr, "SDL_UpdateWindowSurface failed \"%s\"\n", SDL_GetError());
+      return( NO);
+   }
+
+   return( YES);
 }
 
 // hmm, need to thread protect this...
@@ -1093,6 +1284,13 @@ static struct
    assert( _window);
 
    return( _windowShouldClose);
+}
+
+
+- (void) os_cancelClose
+{
+   // can be called from any thread
+   _windowShouldClose = NO;
 }
 
 

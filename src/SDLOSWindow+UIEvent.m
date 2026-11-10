@@ -617,12 +617,20 @@ void  UIEventDispatchSDLEvent( SDL_Event *sdlEvent)
       offset.y *= sensitivity;
    }
 
+   //
+   // SDL reports y positive away from the user. Our scroll offset is the
+   // other way around (see UIMouseScrollEvent and UIScrollView, which adds the
+   // offset to the content offset): negative means the wheel turned away from
+   // the user. So unless the user asked for natural scrolling, the value has
+   // to be negated - SDL_MOUSEWHEEL_FLIPPED already is the opposite of that.
+   // The GLFW backend does the same.
+   //
    if([self respondsToSelector:@selector(isScrollWheelNatural)] && [self isScrollWheelNatural])
       scrollOffset = CGPointMake(offset.x, offset.y);
    else if(sdlEvent->direction == SDL_MOUSEWHEEL_NORMAL)
-      scrollOffset = CGPointMake(offset.x, offset.y);
-   else
       scrollOffset = CGPointMake(-offset.x, -offset.y);
+   else
+      scrollOffset = CGPointMake(offset.x, offset.y);
 
    sdlButtonStates = SDL_GetMouseState( &x, &y);
 

@@ -47,6 +47,10 @@ endif()
 
 include( Library)
 
+if( MULLE_SDL_USE_SOFTGLES2)
+   target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC MULLE_SDL_USE_SOFTGLES2=1)
+endif()
+
 # use LIBRARY_COMPILE_TARGET for compiler options
 target_compile_definitions( "${LIBRARY_COMPILE_TARGET}" PUBLIC)
 target_compile_options( "${LIBRARY_COMPILE_TARGET}" PUBLIC -Wall)
