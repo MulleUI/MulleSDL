@@ -19,7 +19,7 @@ Generated API docs are sparse here. `mulle-sde api apropos` finds the umbrella d
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `README.md`
 - `src/SDLOSWindow.h`
 - `src/SDLOSWindow.m`

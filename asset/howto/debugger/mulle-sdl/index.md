@@ -19,7 +19,7 @@ Generated API docs are thin here. The real local contracts are in the public hea
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `README.md`
 - `src/MulleSDL.h`
 - `src/SDLOSWindow.h`

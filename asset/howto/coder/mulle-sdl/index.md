@@ -19,7 +19,7 @@ Generated API docs are sparse here. The real local contract lives in the public 
 
 ## Local references
 
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `README.md`
 - `src/SDLOSWindow.h`
 - `src/SDLOSWindow+UIEvent.h`

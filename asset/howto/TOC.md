@@ -1,0 +1,7 @@
+# Table of contents
+
+| ID | Title | What it covers | Members | Updated | Tags |
+|---|---|---|---|---|---|
+| coder/mulle-sdl | mulle-sdl | Use this when you are changing the local SDL-backed platform layer: window creation, frame callbacks, SDL event bridging, screen metadata, or gamepad polling. | quirks,patterns | 2026-08-03 | discardeventsmask, displayframeifneeded, framecallback, gamepadatosindex, main thread, mulle-sdl, mulle-sdl patterns, mulle-sdl quirks, os_setcursorcaptured, refreshrate, rendergraphicscontext, retained events, screenatindex, sdl3, sdlgraphicshintsnone, sdlosgamepad, sdlosscreen, sdloswindow, sharingwindow, uiapplication, uievent |
+| debugger/mulle-sdl | mulle-sdl | Use this when you are debugging the SDL-backed platform layer: window creation, frame callback crashes, SDL event bridging, screen metadata, gamepad enumeration, or teardown/sharing bugs. | quirks,patterns | 2026-08-03 | break_on_me, displayframeifneeded, main thread, mulle-sdl debugger, mulle-sdl debugger patterns, mulle-sdl debugger quirks, os_pollgamepads, refreshrate, retained events, sdl3, sdlosgamepad, sdlosscreen, sdloswindow, sharingwindow, uieventdispatchsdlevent |
+| verifier/mulle-sdl | mulle-sdl | Use this when you are verifying app code that uses the SDL-backed platform layer: window creation, render callback hookup, SDL event dispatch, monitor metadata, controller polling, or shutdown/finalize order. |  | 2026-08-03 | break_on_me, debuggingflags, getoswindowinfo, os_pollgamepads, uieventdispatchsdlevent |
