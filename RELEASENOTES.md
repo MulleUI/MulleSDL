@@ -1,3 +1,30 @@
+## 0.3.0
+
+
+* document `+usesSoftwareGLES2` and ``-os_presentRGBABytes:size:`` for presenting CPU-rendered RGBA frames through the software rendering path
+* add instructions for consuming MulleSDL as a CMake `FetchContent` subproject, including all transitive dependencies
+* drop the outdated `clib` install instructions
+
+
+
+* replace the manual CMake FetchContent instructions with `mulle-sde add` and `clib install`
+* update mulle-sde links to the new documentation site
+
+
+
+* add BRAIN.md manifest and TOC.md index for the MulleSDL howto corpus
+* point coder/debugger/verifier howto references at `asset/dox/api/toc/index.md`
+
+
+feature: add software GLES2 rendering backend for SDL windows
+
+* add optional software GLES2 backend (via mulle-aex-gl), enabled with `MULLE_SDL_USE_SOFTGLES2,` for windows without a GL context
+* add +usesSoftwareGLES2 to query backend availability
+* add `-os_presentRGBABytes:size:` to present CPU-rendered RGBA frames to the window surface
+* add `-os_cancelClose` to cancel a pending window close
+* fix inverted mouse scroll wheel direction so wheel movement matches natural/unnatural scrolling expectations
+
+
 ## 0.2.0
 
 

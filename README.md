@@ -1,7 +1,5 @@
 # MulleSDL
 
-Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
-
 #### Part of [MulleUI](https://github.com/MulleUI) — UIKit-shaped modular GUI libraries for mulle-objc.
 
 
@@ -94,22 +92,230 @@ mulle-sde craft
 
 ## Add
 
-Use [mulle-sde](https://mulle-sde.github.io/) to add MulleSDL to your project:
+
+
+
+
+### Add MulleSDL as a cmake subproject
+
+In your code include its header:
+
+``` c
+#include <MulleSDL/MulleSDL.h>
+```
+
+Add MulleSDL and its dependencies to your `CMakeLists.txt` with
+[FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html):
+
+``` cmake
+include( FetchContent)
+
+include_directories( SYSTEM "${CMAKE_BINARY_DIR}/include")
+
+set( CRAFTINFO_SDL__CRAFTINFO_TAG "master" CACHE STRING "branch or tag to fetch craftinfo/SDL-craftinfo from")
+
+FetchContent_Declare( CRAFTINFO_SDL__CRAFTINFO
+   GIT_REPOSITORY 
+   GIT_TAG        "${CRAFTINFO_SDL__CRAFTINFO_TAG}")
+FetchContent_MakeAvailable( CRAFTINFO_SDL__CRAFTINFO)
+
+set( GL_TAG "master" CACHE STRING "branch or tag to fetch GL from")
+
+FetchContent_Declare( GL
+   GIT_REPOSITORY GL
+   GIT_TAG        "${GL_TAG}")
+FetchContent_MakeAvailable( GL)
+
+set( GLU_TAG "master" CACHE STRING "branch or tag to fetch GLU from")
+
+FetchContent_Declare( GLU
+   GIT_REPOSITORY GLU
+   GIT_TAG        "${GLU_TAG}")
+FetchContent_MakeAvailable( GLU)
+
+set( X11_TAG "master" CACHE STRING "branch or tag to fetch X11 from")
+
+FetchContent_Declare( X11
+   GIT_REPOSITORY X11
+   GIT_TAG        "${X11_TAG}")
+FetchContent_MakeAvailable( X11)
+
+set( XRANDR_TAG "master" CACHE STRING "branch or tag to fetch Xrandr from")
+
+FetchContent_Declare( XRANDR
+   GIT_REPOSITORY Xrandr
+   GIT_TAG        "${XRANDR_TAG}")
+FetchContent_MakeAvailable( XRANDR)
+
+set( XXF86VM_TAG "master" CACHE STRING "branch or tag to fetch Xxf86vm from")
+
+FetchContent_Declare( XXF86VM
+   GIT_REPOSITORY Xxf86vm
+   GIT_TAG        "${XXF86VM_TAG}")
+FetchContent_MakeAvailable( XXF86VM)
+
+set( XINERAMA_TAG "master" CACHE STRING "branch or tag to fetch Xinerama from")
+
+FetchContent_Declare( XINERAMA
+   GIT_REPOSITORY Xinerama
+   GIT_TAG        "${XINERAMA_TAG}")
+FetchContent_MakeAvailable( XINERAMA)
+
+set( XCURSOR_TAG "master" CACHE STRING "branch or tag to fetch Xcursor from")
+
+FetchContent_Declare( XCURSOR
+   GIT_REPOSITORY Xcursor
+   GIT_TAG        "${XCURSOR_TAG}")
+FetchContent_MakeAvailable( XCURSOR)
+
+set( XEXT_TAG "master" CACHE STRING "branch or tag to fetch Xext from")
+
+FetchContent_Declare( XEXT
+   GIT_REPOSITORY 
+   GIT_TAG        "${XEXT_TAG}")
+FetchContent_MakeAvailable( XEXT)
+
+set( XFIXES_TAG "master" CACHE STRING "branch or tag to fetch Xfixes from")
+
+FetchContent_Declare( XFIXES
+   GIT_REPOSITORY 
+   GIT_TAG        "${XFIXES_TAG}")
+FetchContent_MakeAvailable( XFIXES)
+
+set( M_TAG "master" CACHE STRING "branch or tag to fetch m from")
+
+FetchContent_Declare( M
+   GIT_REPOSITORY m
+   GIT_TAG        "${M_TAG}")
+FetchContent_MakeAvailable( M)
+
+set( STDTHREADS_TAG "master" CACHE STRING "branch or tag to fetch stdthreads from")
+
+FetchContent_Declare( STDTHREADS
+   GIT_REPOSITORY 
+   GIT_TAG        "${STDTHREADS_TAG}")
+FetchContent_MakeAvailable( STDTHREADS)
+
+set( PTHREAD_TAG "master" CACHE STRING "branch or tag to fetch pthread from")
+
+FetchContent_Declare( PTHREAD
+   GIT_REPOSITORY 
+   GIT_TAG        "${PTHREAD_TAG}")
+FetchContent_MakeAvailable( PTHREAD)
+
+set( MULLE__CORE_TAG "master" CACHE STRING "branch or tag to fetch mulle-core from")
+
+FetchContent_Declare( MULLE__CORE
+   GIT_REPOSITORY https://github.com/mulle-core/mulle-core.git
+   GIT_TAG        "${MULLE__CORE_TAG}")
+FetchContent_MakeAvailable( MULLE__CORE)
+
+set( MULLE__CORE__ALL__LOAD_TAG "master" CACHE STRING "branch or tag to fetch mulle-core-all-load from")
+
+FetchContent_Declare( MULLE__CORE__ALL__LOAD
+   GIT_REPOSITORY https://github.com/mulle-core/mulle-core-all-load.git
+   GIT_TAG        "${MULLE__CORE__ALL__LOAD_TAG}")
+FetchContent_MakeAvailable( MULLE__CORE__ALL__LOAD)
+
+set( MULLE__OBJC__RUNTIME_TAG "master" CACHE STRING "branch or tag to fetch mulle-objc-runtime from")
+
+FetchContent_Declare( MULLE__OBJC__RUNTIME
+   GIT_REPOSITORY https://github.com/mulle-objc/mulle-objc-runtime.git
+   GIT_TAG        "${MULLE__OBJC__RUNTIME_TAG}")
+FetchContent_MakeAvailable( MULLE__OBJC__RUNTIME)
+
+set( MULLE__OBJC__DEBUG_TAG "master" CACHE STRING "branch or tag to fetch mulle-objc-debug from")
+
+FetchContent_Declare( MULLE__OBJC__DEBUG
+   GIT_REPOSITORY https://github.com/mulle-objc/mulle-objc-debug.git
+   GIT_TAG        "${MULLE__OBJC__DEBUG_TAG}")
+FetchContent_MakeAvailable( MULLE__OBJC__DEBUG)
+
+set( MULLE__OBJC__CC_TAG "master" CACHE STRING "branch or tag to fetch mulle-objc-cc from")
+
+FetchContent_Declare( MULLE__OBJC__CC
+   GIT_REPOSITORY https://github.com/mulle-cc/mulle-objc-cc.git
+   GIT_TAG        "${MULLE__OBJC__CC_TAG}")
+FetchContent_MakeAvailable( MULLE__OBJC__CC)
+
+set( MULLEOBJC_TAG "master" CACHE STRING "branch or tag to fetch MulleObjC from")
+
+FetchContent_Declare( MULLEOBJC
+   GIT_REPOSITORY https://github.com/mulle-objc/MulleObjC.git
+   GIT_TAG        "${MULLEOBJC_TAG}")
+FetchContent_MakeAvailable( MULLEOBJC)
+
+set( MULLEOBJCTIMEFOUNDATION_TAG "master" CACHE STRING "branch or tag to fetch MulleObjCTimeFoundation from")
+
+FetchContent_Declare( MULLEOBJCTIMEFOUNDATION
+   GIT_REPOSITORY https://github.com/MulleFoundation/MulleObjCTimeFoundation.git
+   GIT_TAG        "${MULLEOBJCTIMEFOUNDATION_TAG}")
+FetchContent_MakeAvailable( MULLEOBJCTIMEFOUNDATION)
+
+set( ZLIB_TAG "master" CACHE STRING "branch or tag to fetch zlib from")
+
+FetchContent_Declare( ZLIB
+   GIT_REPOSITORY https://github.com/madler/zlib.git
+   GIT_TAG        "${ZLIB_TAG}")
+FetchContent_MakeAvailable( ZLIB)
+
+set( MULLE__GFX_TAG "master" CACHE STRING "branch or tag to fetch mulle-gfx from")
+
+FetchContent_Declare( MULLE__GFX
+   GIT_REPOSITORY https://github.com/mulle-gfx/mulle-gfx.git
+   GIT_TAG        "${MULLE__GFX_TAG}")
+FetchContent_MakeAvailable( MULLE__GFX)
+
+set( MULLEUIBASE_TAG "master" CACHE STRING "branch or tag to fetch MulleUIBase from")
+
+FetchContent_Declare( MULLEUIBASE
+   GIT_REPOSITORY https://github.com/MulleUI/MulleUIBase.git
+   GIT_TAG        "${MULLEUIBASE_TAG}")
+FetchContent_MakeAvailable( MULLEUIBASE)
+
+set( MULLEUIAPPLICATION_TAG "master" CACHE STRING "branch or tag to fetch MulleUIApplication from")
+
+FetchContent_Declare( MULLEUIAPPLICATION
+   GIT_REPOSITORY https://github.com/MulleUI/MulleUIApplication.git
+   GIT_TAG        "${MULLEUIAPPLICATION_TAG}")
+FetchContent_MakeAvailable( MULLEUIAPPLICATION)
+
+set( MULLE__OBJC__TOOLS_TAG "master" CACHE STRING "branch or tag to fetch mulle-objc-tools from")
+
+FetchContent_Declare( MULLE__OBJC__TOOLS
+   GIT_REPOSITORY https://github.com/mulle-objc/mulle-objc-tools.git
+   GIT_TAG        "${MULLE__OBJC__TOOLS_TAG}")
+FetchContent_MakeAvailable( MULLE__OBJC__TOOLS)
+
+set( CRAFTINFO_SDL2__CRAFTINFO_WINDOWS_TAG "master" CACHE STRING "branch or tag to fetch craftinfo/SDL2-craftinfo.windows from")
+
+FetchContent_Declare( CRAFTINFO_SDL2__CRAFTINFO_WINDOWS
+   GIT_REPOSITORY 
+   GIT_TAG        "${CRAFTINFO_SDL2__CRAFTINFO_WINDOWS_TAG}")
+FetchContent_MakeAvailable( CRAFTINFO_SDL2__CRAFTINFO_WINDOWS)
+
+set( SDL_TAG "master" CACHE STRING "branch or tag to fetch SDL from")
+
+FetchContent_Declare( SDL
+   GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+   GIT_TAG        "${SDL_TAG}")
+FetchContent_MakeAvailable( SDL)
+
+set( MULLESDL_TAG "master" CACHE STRING "branch or tag to fetch MulleSDL from")
+
+FetchContent_Declare( MULLESDL
+   GIT_REPOSITORY https://github.com/MulleUI/MulleSDL.git
+   GIT_TAG        "${MULLESDL_TAG}")
+FetchContent_MakeAvailable( MULLESDL)
+
+target_link_libraries( ${PROJECT_NAME} PUBLIC MulleSDL)
+```
+
+Or add to your mulle-sde project with:
 
 ``` sh
 mulle-sde add github:MulleUI/MulleSDL
 ```
-
-To only add the sources of MulleSDL with dependency
-sources use [clib](https://github.com/clibs/clib):
-
-
-``` sh
-clib install --out src/MulleUI MulleUI/MulleSDL
-```
-
-Add `-isystem src/MulleUI` to your `CFLAGS` and compile all the sources that were downloaded with your project.
-
 
 ## Install
 

@@ -34,6 +34,7 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 - `struct UIInputState _inputState`: Current input state (keyboard, mouse)
 
 **Lifecycle Functions:**
+- `+ (BOOL) usesSoftwareGLES2` - YES if the library was built with the software GLES2 rendering backend
 - `+ (instancetype) windowWithFrame:(CGRect) frame titleUTF8String:(char *) title styleMask:(NSUInteger) styleMask` - Create autoreleased window with default graphics hints
 - `+ (instancetype) windowWithFrame:(CGRect) frame titleUTF8String:(char *) title styleMask:(NSUInteger) styleMask graphicsHints:(SDLGraphicsHints) graphicsHints` - Create window with specific OpenGL version/profile
 - `+ (instancetype) windowWithFrame:(CGRect) frame titleUTF8String:(char *) title styleMask:(NSUInteger) styleMask graphicsHints:(SDLGraphicsHints) graphicsHints sharingWindow:(id <UIOSWindow>) sharingWindow` - Create window sharing context with another window
@@ -62,6 +63,7 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 - `- (BOOL) os_tryActivateGraphicsContext` - Non-blocking version, returns YES on success
 - `- (void) os_deactivateGraphicsContext` - Unbind GL context from current thread
 - `- (void) os_swapBuffers` - Swap front and back buffers (present rendered frame)
+- `- (BOOL) os_presentRGBABytes:(void *) bytes size:(CGPixelSize) size` - Present a CPU-rendered RGBA frame (top row first) to the window surface; the software path used when the window has no GL context (thread-safe)
 - `- (void) os_setSwapInterval:(NSUInteger) value` - Set vsync mode (0=no vsync, 1=vsync)
 
 **Event Management:**
@@ -222,7 +224,7 @@ MulleSDL is an Objective-C wrapper around SDL3 that provides platform-independen
 **Purpose:** The main import header for the MulleSDL library. Includes all public headers and defines the library version.
 
 **Version Define:**
-- `#define MULLE_SDL_VERSION  ((0UL << 20) | (2 << 8) | 0)` - Major/Minor/Patch version of MulleSDL (currently 0.2.0)
+- `#define MULLE_SDL_VERSION  ((0UL << 20) | (3 << 8) | 0)` - Major/Minor/Patch version of MulleSDL (currently 0.3.0)
 
 ### 3.6. `UIApplication+SDL.m` - SDL Integration Category
 

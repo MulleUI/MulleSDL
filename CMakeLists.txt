@@ -8,7 +8,7 @@
 #
 cmake_minimum_required( VERSION 3.15...99.99)
 
-project( MulleSDL VERSION 0.2.0 LANGUAGES C)
+project( MulleSDL VERSION 0.3.0 LANGUAGES C)
 
 
 set( MULLE_PROJECT_TYPE "Library")
