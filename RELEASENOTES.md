@@ -1,6 +1,8 @@
 ## 0.3.0
 
 
+
+
 * document `+usesSoftwareGLES2` and ``-os_presentRGBABytes:size:`` for presenting CPU-rendered RGBA frames through the software rendering path
 * add instructions for consuming MulleSDL as a CMake `FetchContent` subproject, including all transitive dependencies
 * drop the outdated `clib` install instructions
